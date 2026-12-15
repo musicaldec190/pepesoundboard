@@ -1,1226 +1,343 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pepe Soundboard — Estudio y Directo</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reproductor y Soundboard</title>
   <style>
     :root {
-      --bg-main: #0b0f19;
-      --bg-panel: #131926;
-      --bg-card: #1a2234;
-      --bg-card-hover: #222d44;
-      --border: #2a354d;
-      --text-main: #f1f5f9;
-      --text-muted: #94a3b8;
+      --bg: #121214;
+      --card: #1e1e24;
       --accent: #3b82f6;
       --accent-hover: #2563eb;
+      --loop-active: #10b981;
       --danger: #ef4444;
-      --success: #10b981;
-      --warning: #f59e0b;
+      --text: #f4f4f6;
+      --muted: #9ca3af;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-family: system-ui, -apple-system, sans-serif;
     }
 
     body {
-      background-color: var(--bg-main);
-      color: var(--text-main);
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 2rem 1rem;
       min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      padding-bottom: 105px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
     }
 
     header {
-      background: var(--bg-panel);
-      border-bottom: 1px solid var(--border);
-      padding: 14px 20px;
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      position: sticky;
-      top: 0;
-      z-index: 50;
-    }
-
-    .brand {
-      display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid #2e2e36;
     }
 
-    .brand h1 {
-      font-size: 1.25rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      background: linear-gradient(90deg, #60a5fa, #a78bfa);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
     }
 
-    .badge-user {
-      background: rgba(59, 130, 246, 0.16);
-      border: 1px solid rgba(59, 130, 246, 0.35);
-      color: #93c5fd;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .toolbar {
+    .top-actions {
       display: flex;
+      gap: 0.75rem;
       flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
     }
 
     .btn {
-      background: var(--bg-card);
-      color: var(--text-main);
-      border: 1px solid var(--border);
-      padding: 8px 13px;
-      border-radius: 10px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: all 0.15s ease;
-    }
-
-    .btn:hover {
-      background: var(--bg-card-hover);
-      border-color: #475569;
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-
-    .btn-primary:hover {
-      background: var(--accent-hover);
-    }
-
-    .btn-danger {
-      background: rgba(239, 68, 68, 0.15);
-      border-color: rgba(239, 68, 68, 0.4);
-      color: #fca5a5;
-    }
-
-    .btn-danger:hover {
-      background: rgba(239, 68, 68, 0.28);
-    }
-
-    .btn-cloud-ok {
-      border-color: rgba(16, 185, 129, 0.5);
-      color: #6ee7b7;
-      background: rgba(16, 185, 129, 0.12);
-    }
-
-    .controls-bar {
-      max-width: 1280px;
-      width: 100%;
-      margin: 18px auto 6px;
-      padding: 0 20px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .search-box {
-      flex: 1;
-      min-width: 220px;
-      max-width: 380px;
-      position: relative;
-    }
-
-    .search-box input {
-      width: 100%;
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      color: var(--text-main);
-      padding: 9px 14px;
-      border-radius: 10px;
+      border: none;
+      border-radius: 8px;
+      padding: 0.6rem 1rem;
       font-size: 0.9rem;
-      outline: none;
-    }
-
-    .search-box input:focus {
-      border-color: var(--accent);
-    }
-
-    .board-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .tab-pill {
-      padding: 7px 14px;
-      border-radius: 999px;
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
-      transition: 0.15s;
+      transition: background 0.15s, transform 0.1s;
+      color: white;
     }
 
-    .tab-pill.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
+    .btn:active {
+      transform: scale(0.97);
     }
 
-    main {
-      max-width: 1280px;
-      width: 100%;
-      margin: 14px auto;
-      padding: 0 20px;
-      flex: 1;
+    .btn-add {
+      background-color: var(--accent);
     }
 
-    .pads-grid {
+    .btn-add:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .btn-stop-all {
+      background-color: var(--danger);
+    }
+
+    .btn-stop-all:hover {
+      background-color: #dc2626;
+    }
+
+    .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.25rem;
     }
 
-    .pad-card {
-      background: var(--bg-card);
-      border: 2px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
+    .card {
+      background-color: var(--card);
+      border: 1px solid #2e2e36;
+      border-radius: 12px;
+      padding: 1.25rem;
       display: flex;
       flex-direction: column;
+      gap: 1rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .card-header {
+      display: flex;
       justify-content: space-between;
-      min-height: 158px;
-      cursor: pointer;
-      position: relative;
-      transition: transform 0.12s ease, box-shadow 0.15s ease, border-color 0.15s ease;
-      user-select: none;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .sound-title {
+      font-weight: 600;
+      font-size: 1.05rem;
+      white-space: nowrap;
       overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .pad-card:hover {
-      transform: translateY(-2px);
-      background: var(--bg-card-hover);
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
-    }
-
-    .pad-card.playing {
-      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.45), 0 12px 28px rgba(0, 0, 0, 0.45);
-    }
-
-    .pad-top {
+    .controls-row {
       display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
+      gap: 0.5rem;
     }
 
-    .pad-key {
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--text-muted);
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 6px;
-    }
-
-    .pad-actions {
-      display: flex;
-      gap: 4px;
-      z-index: 5;
-    }
-
-    .icon-btn {
-      background: rgba(15, 23, 42, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      color: var(--text-muted);
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      font-size: 0.8rem;
-    }
-
-    .icon-btn:hover {
-      color: #fff;
-      background: rgba(59, 130, 246, 0.4);
-    }
-
-    .pad-title {
-      font-size: 1.02rem;
-      font-weight: 700;
-      margin: 12px 0 6px;
-      line-height: 1.3;
-      word-break: break-word;
-    }
-
-    .pad-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      margin-top: auto;
-      padding-top: 8px;
-    }
-
-    .pad-progress-bar {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      height: 5px;
-      background: var(--accent);
-      width: 0%;
-      transition: width 0.1s linear;
-    }
-
-    .player-bar {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: rgba(19, 25, 38, 0.96);
-      backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border);
-      padding: 12px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      z-index: 60;
-    }
-
-    .now-playing {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 200px;
-    }
-
-    .now-dot {
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
-      background: #475569;
-    }
-
-    .now-dot.active {
-      background: var(--success);
-      box-shadow: 0 0 10px var(--success);
-    }
-
-    .seek-wrap {
+    .btn-play {
       flex: 1;
-      min-width: 220px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 0.8rem;
-      color: var(--text-muted);
+      background-color: var(--accent);
     }
 
-    .seek-wrap input[type="range"] {
-      flex: 1;
+    .btn-play:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .btn-play.playing {
+      background-color: #f59e0b;
+      color: #111;
+    }
+
+    .btn-loop {
+      background-color: #2e2e36;
+      color: var(--muted);
+    }
+
+    .btn-loop.active {
+      background-color: var(--loop-active);
+      color: #06281e;
+    }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    input[type="range"] {
+      width: 100%;
       accent-color: var(--accent);
       cursor: pointer;
     }
 
-    .master-controls {
+    .volume-row {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 0.6rem;
+      font-size: 0.85rem;
+      color: var(--muted);
     }
 
-    dialog {
-      margin: auto;
-      background: var(--bg-panel);
-      color: var(--text-main);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 22px;
-      width: min(92vw, 480px);
-      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
-    }
-
-    dialog::backdrop {
-      background: rgba(0, 0, 0, 0.7);
-      backdrop-filter: blur(3px);
-    }
-
-    .modal-title {
-      font-size: 1.15rem;
-      font-weight: 700;
-      margin-bottom: 14px;
-    }
-
-    .form-group {
-      margin-bottom: 13px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .form-group label {
-      font-size: 0.84rem;
-      color: var(--text-muted);
-      font-weight: 600;
-    }
-
-    .form-group input,
-    .form-group textarea,
-    .form-group select {
-      background: var(--bg-main);
-      border: 1px solid var(--border);
-      color: var(--text-main);
-      padding: 9px 12px;
-      border-radius: 10px;
-      font-size: 0.9rem;
-      outline: none;
-    }
-
-    .form-row {
-      display: flex;
-      gap: 12px;
-    }
-
-    .form-row > * {
-      flex: 1;
-    }
-
-    .modal-footer {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      margin-top: 18px;
-    }
-
-    .toast {
-      position: fixed;
-      top: 74px;
-      right: 20px;
-      background: #1e293b;
-      border: 1px solid var(--border);
-      color: #fff;
-      padding: 10px 16px;
-      border-radius: 10px;
-      font-size: 0.86rem;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.45);
-      z-index: 100;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s;
-    }
-
-    .toast.show {
-      opacity: 1;
+    #fileInput {
+      display: none;
     }
   </style>
 </head>
 <body>
 
-  <header>
-    <div class="brand">
-      <h1>🎛️ Pepe Soundboard</h1>
-      <span class="badge-user" id="userBadge" title="Cambiar perfil">👤 DavidMesa</span>
-    </div>
+  <div class="container">
+    <header>
+      <h1>🎛️ Soundboard & Reproductor</h1>
+      <div class="top-actions">
+        <input type="file" id="fileInput" accept="audio/*" multiple>
+        <button class="btn btn-add" onclick="document.getElementById('fileInput').click()">+ Añadir audios</button>
+        <button class="btn btn-stop-all" id="stopAllBtn">⏹ Detener todo</button>
+      </div>
+    </header>
 
-    <div class="toolbar">
-      <button class="btn btn-primary" id="btnAddSound">➕ Añadir Sonido</button>
-      <button class="btn" id="btnRecordMic">🎙️ Grabar Voz</button>
-      <button class="btn" id="btnCloudConfig">☁️ Nube: Local</button>
-      <button class="btn" id="btnResetDefaults" title="Restaurar los 7 audios por defecto">🔄 Restaurar Escenas</button>
-      <button class="btn btn-danger" id="btnStopAll">⏹️ Parar Todo (Esc)</button>
-    </div>
-  </header>
-
-  <div class="controls-bar">
-    <div class="board-tabs" id="boardTabs">
-      <button class="tab-pill active" data-board="all">Todos</button>
-      <button class="tab-pill" data-board="Escena 1">Escena 1</button>
-      <button class="tab-pill" data-board="Escenas 2 y 3">Escenas 2 y 3</button>
-      <button class="tab-pill" data-board="Escena 4">Escena 4</button>
-      <button class="tab-pill" data-board="Escena 5">Escena 5</button>
-      <button class="tab-pill" data-board="Música">Música</button>
-    </div>
-
-    <div class="search-box">
-      <input type="text" id="searchInput" placeholder="Buscar sonido o canción..." />
-    </div>
+    <div class="grid" id="soundboardGrid"></div>
   </div>
 
-  <main>
-    <div class="pads-grid" id="padsGrid"></div>
-  </main>
+  <script>
+    const grid = document.getElementById('soundboardGrid');
+    const fileInput = document.getElementById('fileInput');
+    const stopAllBtn = document.getElementById('stopAllBtn');
 
-  <div class="player-bar">
-    <div class="now-playing">
-      <span class="now-dot" id="nowDot"></span>
-      <div>
-        <div id="nowTitle" style="font-weight:700;font-size:0.9rem;">Listo para disparar</div>
-        <div id="nowSub" style="font-size:0.75rem;color:var(--text-muted);">Pulsa un pad o teclas 1–9</div>
-      </div>
-    </div>
-
-    <div class="seek-wrap">
-      <span id="timeCurrent">0:00</span>
-      <input type="range" id="seekSlider" min="0" max="100" value="0" />
-      <span id="timeTotal">0:00</span>
-    </div>
-
-    <div class="master-controls">
-      <label style="font-size:0.8rem;color:var(--text-muted);display:flex;align-items:center;gap:6px;">
-        🔊 <input type="range" id="masterVolume" min="0" max="1" step="0.05" value="1" style="width:90px;accent-color:var(--accent);" />
-      </label>
-      <button class="btn" id="btnPauseResume">⏯️ Pausa</button>
-    </div>
-  </div>
-
-  <div class="toast" id="toast"></div>
-
-  <dialog id="soundModal">
-    <form method="dialog" id="soundForm">
-      <div class="modal-title" id="soundModalTitle">Añadir / Editar Sonido</div>
-      <input type="hidden" id="editPadId" />
-
-      <div class="form-group">
-        <label>Nombre del botón</label>
-        <input type="text" id="padNameInput" placeholder="Ej. Sonido fábrica escena 1" required />
-      </div>
-
-      <div class="form-row">
-        <div class="form-group">
-          <label>Categoría / Escena</label>
-          <input type="text" id="padBoardInput" list="boardsDatalist" value="Escena 1" />
-          <datalist id="boardsDatalist">
-            <option value="Escena 1"></option>
-            <option value="Escenas 2 y 3"></option>
-            <option value="Escena 4"></option>
-            <option value="Escena 5"></option>
-            <option value="Música"></option>
-          </datalist>
-        </div>
-
-        <div class="form-group">
-          <label>Color del borde</label>
-          <input type="color" id="padColorInput" value="#3b82f6" style="height:40px;padding:3px;" />
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label>Subir archivo de audio (MP3 / WAV / OGG)</label>
-        <input type="file" id="padFileInput" accept="audio/*" />
-      </div>
-
-      <div class="form-group">
-        <label>O ruta / enlace directo al archivo</label>
-        <input type="text" id="padUrlInput" placeholder="./audios/1. Sonido fábrica escena 1.mp3" />
-      </div>
-
-      <div class="form-row">
-        <div class="form-group">
-          <label>Volumen inicial (<span id="volLabel">100%</span>)</label>
-          <input type="range" id="padVolInput" min="0.1" max="1" step="0.05" value="1" />
-        </div>
-
-        <div class="form-group" style="justify-content:center;">
-          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:16px;">
-            <input type="checkbox" id="padLoopInput" /> Reproducir en bucle (Loop)
-          </label>
-        </div>
-      </div>
-
-      <div class="modal-footer">
-        <button type="button" class="btn" id="btnCancelSound">Cancelar</button>
-        <button type="submit" class="btn btn-primary">Guardar Pad</button>
-      </div>
-    </form>
-  </dialog>
-
-  <dialog id="cloudModal">
-    <form method="dialog" id="cloudForm">
-      <div class="modal-title">☁️ Sincronización Firebase (Auth + Firestore)</div>
-      <p style="font-size:0.83rem;color:var(--text-muted);margin-bottom:12px;line-height:1.45;">
-        Pega aquí tu objeto <code>firebaseConfig</code> (con <b>Authentication Anónima</b> y <b>Firestore</b> activados en Firebase Console). Los efectos ligeros (&lt; 720 KB) se sincronizan automáticamente entre tu PC y tu móvil.
-      </p>
-      <div class="form-group">
-        <label>firebaseConfig (JSON o bloque JS)</label>
-        <textarea id="firebaseConfigInput" rows="7" placeholder='{
-  "apiKey": "...",
-  "authDomain": "...",
-  "projectId": "...",
-  "appId": "..."
-}'></textarea>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-danger" id="btnDisconnectCloud">Desconectar</button>
-        <button type="button" class="btn" id="btnCancelCloud">Cerrar</button>
-        <button type="submit" class="btn btn-primary">Conectar y Sincronizar</button>
-      </div>
-    </form>
-  </dialog>
-
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-    import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
-
-    const DEFAULT_SOUNDS = [
-      {
-        id: "default-pad-1",
-        name: "1. Sonido fábrica escena 1",
-        board: "Escena 1",
-        url: "./audios/1. Sonido fábrica escena 1.mp3",
-        color: "#f97316",
-        volume: 1.0,
-        loop: false,
-        order: 1
-      },
-      {
-        id: "default-pad-2",
-        name: "2. Sonido desierto escena 1",
-        board: "Escena 1",
-        url: "./audios/2. Sonido desierto escena 1.mp3",
-        color: "#eab308",
-        volume: 0.9,
-        loop: true,
-        order: 2
-      },
-      {
-        id: "default-pad-3",
-        name: "3. Esc 2 y 3 - Todo es posible en Navidad",
-        board: "Escenas 2 y 3",
-        url: "./audios/3. Esc 2 y 3 - Todo es posible en Navidad.mp3",
-        color: "#16a34a",
-        volume: 0.9,
-        loop: false,
-        order: 3
-      },
-      {
-        id: "default-pad-4",
-        name: "4. Sonido estrellas esc 4",
-        board: "Escena 4",
-        url: "./audios/4. Sonido estrellas esc 4.mp3",
-        color: "#38bdf8",
-        volume: 1.0,
-        loop: false,
-        order: 4
-      },
-      {
-        id: "default-pad-5",
-        name: "5. Escena 4 canción fondo - Last Christmas",
-        board: "Escena 4",
-        url: "./audios/5. Escena 4 canción fondo - Last Christmas.mp3",
-        color: "#ef4444",
-        volume: 0.85,
-        loop: false,
-        order: 5
-      },
-      {
-        id: "default-pad-6",
-        name: "6. Escena 5 canción fondo",
-        board: "Escena 5",
-        url: "./audios/6. Escena 5 canción fondo.mp3",
-        color: "#a855f7",
-        volume: 0.85,
-        loop: false,
-        order: 6
-      },
-      {
-        id: "default-pad-7",
-        name: "7. Rockin' Around The Christmas Tree",
-        board: "Música",
-        url: "./audios/7. Brenda Lee - Rockin' Around The Christmas Tree (Official Music Video).mp3",
-        color: "#ec4899",
-        volume: 0.9,
-        loop: false,
-        order: 7
-      }
+    // Lista inicial de ejemplo (sustituye las rutas src por tus archivos locales o URLs)
+    const sonidosIniciales = [
+      { nombre: 'Audio 1 (Ejemplo)', src: 'sonido1.mp3' },
+      { nombre: 'Audio 2 (Ejemplo)', src: 'sonido2.mp3' }
     ];
 
-    const DB_NAME = "PepeSoundboardDB";
-    const DB_VERSION = 1;
-    const STORE_NAME = "pads";
+    const instanciasAudio = [];
 
-    const boardState = {
-      user: localStorage.getItem("pepe_user") || "DavidMesa",
-      activeBoard: "all",
-      search: "",
-      pads: [],
-      activeAudios: new Map(),
-      currentMainPadId: null,
-      firebase: {
-        app: null,
-        auth: null,
-        db: null,
-        uid: null,
-        unsubscribe: null
-      }
-    };
-
-    function showToast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.classList.add("show");
-      clearTimeout(el._timer);
-      el._timer = setTimeout(() => el.classList.remove("show"), 3200);
+    function formatearTiempo(segundos) {
+      if (isNaN(segundos) || !isFinite(segundos)) return '0:00';
+      const min = Math.floor(segundos / 60);
+      const seg = Math.floor(segundos % 60);
+      return `${min}:${seg < 10 ? '0' : ''}${seg}`;
     }
 
-    function openPepeDatabase() {
-      return new Promise((resolve, reject) => {
-        const req = indexedDB.open(DB_NAME, DB_VERSION);
-        req.onupgradeneeded = (e) => {
-          const db = e.target.result;
-          if (!db.objectStoreNames.contains(STORE_NAME)) {
-            db.createObjectStore(STORE_NAME, { keyPath: "id" });
-          }
-        };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      });
-    }
+    function crearTarjetaSonido(nombre, src) {
+      const audio = new Audio(src);
+      instanciasAudio.push(audio);
 
-    async function getAllPadsFromLocalDB() {
-      const db = await openPepeDatabase();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, "readonly");
-        const store = tx.objectStore(STORE_NAME);
-        const req = store.getAll();
-        req.onsuccess = () => resolve(req.result || []);
-        req.onerror = () => reject(req.error);
-      });
-    }
+      const card = document.createElement('div');
+      card.className = 'card';
 
-    async function savePadToLocalDB(pad) {
-      const db = await openPepeDatabase();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, "readwrite");
-        tx.objectStore(STORE_NAME).put(pad);
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error);
-      });
-    }
+      card.innerHTML = `
+        <div class="card-header">
+          <span class="sound-title" title="${nombre}">${nombre}</span>
+        </div>
 
-    async function deletePadFromLocalDB(padId) {
-      const db = await openPepeDatabase();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, "readwrite");
-        tx.objectStore(STORE_NAME).delete(padId);
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error);
-      });
-    }
+        <div class="controls-row">
+          <button class="btn btn-play">▶ Reproducir</button>
+          <button class="btn btn-loop" title="Activar/Desactivar bucle">🔁 Loop</button>
+        </div>
 
-    async function seedDefaultSounds(force = false) {
-      const existing = await getAllPadsFromLocalDB();
-      if (!force && existing.length > 0) {
-        return existing;
-      }
-      for (const item of DEFAULT_SOUNDS) {
-        const padObj = { ...item, updatedAt: Date.now() };
-        await savePadToLocalDB(padObj);
-        await syncPadToFirestore(padObj);
-      }
-      return await getAllPadsFromLocalDB();
-    }
+        <div class="slider-group">
+          <div class="slider-label">
+            <span class="time-current">0:00</span>
+            <span class="time-total">0:00</span>
+          </div>
+          <input type="range" class="seek-bar" min="0" value="0" step="0.05">
+        </div>
 
-    function parseFirebaseConfig(raw) {
-      const cleaned = raw
-        .replace(/const\s+firebaseConfig\s*=\s*/i, "")
-        .replace(/;+\s*$/, "")
-        .trim();
-      try {
-        return JSON.parse(cleaned);
-      } catch {
-        const jsonLike = cleaned
-          .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
-          .replace(/'/g, '"');
-        return JSON.parse(jsonLike);
-      }
-    }
+        <div class="volume-row">
+          <span>🔊</span>
+          <input type="range" class="vol-bar" min="0" max="1" step="0.01" value="1">
+          <span class="vol-text">100%</span>
+        </div>
+      `;
 
-    async function initCloudSync(configObj) {
-      if (!configObj || !configObj.apiKey || !configObj.projectId) return;
-      try {
-        const app = initializeApp(configObj, "pepe-cloud-" + Date.now());
-        const auth = getAuth(app);
-        const db = getFirestore(app);
-        boardState.firebase.app = app;
-        boardState.firebase.auth = auth;
-        boardState.firebase.db = db;
+      const btnPlay = card.querySelector('.btn-play');
+      const btnLoop = card.querySelector('.btn-loop');
+      const seekBar = card.querySelector('.seek-bar');
+      const volBar = card.querySelector('.vol-bar');
+      const volText = card.querySelector('.vol-text');
+      const timeCurrent = card.querySelector('.time-current');
+      const timeTotal = card.querySelector('.time-total');
 
-        await signInAnonymously(auth);
-
-        onAuthStateChanged(auth, (user) => {
-          if (!user) return;
-          boardState.firebase.uid = user.uid;
-          const btnCloud = document.getElementById("btnCloudConfig");
-          btnCloud.textContent = "☁️ Nube: Conectada";
-          btnCloud.classList.add("btn-cloud-ok");
-
-          const appId = configObj.appId ? configObj.appId.replace(/[^a-zA-Z0-9_-]/g, "_") : "pepe-soundboard";
-          const colRef = collection(db, "artifacts", appId, "public", "data", `pads_${boardState.user}`);
-
-          if (boardState.firebase.unsubscribe) boardState.firebase.unsubscribe();
-          boardState.firebase.unsubscribe = onSnapshot(colRef, async (snapshot) => {
-            let changed = false;
-            for (const change of snapshot.docChanges()) {
-              const data = change.doc.data();
-              if (change.type === "removed") {
-                await deletePadFromLocalDB(change.doc.id);
-                changed = true;
-              } else {
-                const localMatch = boardState.pads.find(p => p.id === data.id);
-                if (!localMatch || (data.updatedAt || 0) > (localMatch.updatedAt || 0)) {
-                  await savePadToLocalDB(data);
-                  changed = true;
-                }
-              }
-            }
-            if (changed) {
-              boardState.pads = await getAllPadsFromLocalDB();
-              renderPads();
-            }
+      // Reproducir / Pausar
+      btnPlay.addEventListener('click', () => {
+        if (audio.paused) {
+          audio.play().catch(() => {
+            alert(`No se pudo cargar "${nombre}". Usa "+ Añadir audios" o verifica la ruta del archivo.`);
           });
-        });
-      } catch (err) {
-        console.error(err);
-        showToast("⚠️ Error conectando con Firebase: " + err.message);
-      }
-    }
-
-    async function syncPadToFirestore(pad) {
-      const { db, uid } = boardState.firebase;
-      const rawCfg = localStorage.getItem("pepe_firebase_config");
-      if (!db || !uid || !rawCfg) return;
-
-      try {
-        const cfg = JSON.parse(rawCfg);
-        const appId = cfg.appId ? cfg.appId.replace(/[^a-zA-Z0-9_-]/g, "_") : "pepe-soundboard";
-        const docRef = doc(db, "artifacts", appId, "public", "data", `pads_${boardState.user}`, pad.id);
-
-        const payload = { ...pad };
-        if (payload.audioBase64 && payload.audioBase64.length > 740000) {
-          delete payload.audioBase64;
-          showToast("ℹ️ Audio largo guardado en local (supera 720 KB para Firestore).");
+        } else {
+          audio.pause();
         }
-        await setDoc(docRef, payload, { merge: true });
-      } catch (e) {
-        console.warn("No se pudo subir el pad a Firestore:", e);
-      }
+      });
+
+      audio.addEventListener('play', () => {
+        btnPlay.textContent = '⏸ Pausar';
+        btnPlay.classList.add('playing');
+      });
+
+      audio.addEventListener('pause', () => {
+        btnPlay.textContent = '▶ Reproducir';
+        btnPlay.classList.remove('playing');
+      });
+
+      audio.addEventListener('ended', () => {
+        if (!audio.loop) {
+          btnPlay.textContent = '▶ Reproducir';
+          btnPlay.classList.remove('playing');
+          seekBar.value = 0;
+          timeCurrent.textContent = '0:00';
+        }
+      });
+
+      // Loop
+      btnLoop.addEventListener('click', () => {
+        audio.loop = !audio.loop;
+        btnLoop.classList.toggle('active', audio.loop);
+      });
+
+      // Duración y barra de progreso
+      audio.addEventListener('loadedmetadata', () => {
+        seekBar.max = audio.duration;
+        timeTotal.textContent = formatearTiempo(audio.duration);
+      });
+
+      audio.addEventListener('timeupdate', () => {
+        seekBar.value = audio.currentTime;
+        timeCurrent.textContent = formatearTiempo(audio.currentTime);
+      });
+
+      seekBar.addEventListener('input', () => {
+        audio.currentTime = seekBar.value;
+      });
+
+      // Volumen
+      volBar.addEventListener('input', () => {
+        audio.volume = volBar.value;
+        volText.textContent = `${Math.round(volBar.value * 100)}%`;
+      });
+
+      grid.appendChild(card);
     }
 
-    async function deletePadFromFirestore(padId) {
-      const { db, uid } = boardState.firebase;
-      const rawCfg = localStorage.getItem("pepe_firebase_config");
-      if (!db || !uid || !rawCfg) return;
-      try {
-        const cfg = JSON.parse(rawCfg);
-        const appId = cfg.appId ? cfg.appId.replace(/[^a-zA-Z0-9_-]/g, "_") : "pepe-soundboard";
-        await deleteDoc(doc(db, "artifacts", appId, "public", "data", `pads_${boardState.user}`, padId));
-      } catch (e) {
-        console.warn("Error borrando en Firestore:", e);
-      }
-    }
+    // Cargar tarjetas iniciales
+    sonidosIniciales.forEach(s => crearTarjetaSonido(s.nombre, s.src));
 
-    function formatTime(sec) {
-      if (!isFinite(sec) || sec < 0) return "0:00";
-      const m = Math.floor(sec / 60);
-      const s = Math.floor(sec % 60);
-      return `${m}:${s < 10 ? "0" : ""}${s}`;
-    }
+    // Permitir subir archivos locales desde el navegador
+    fileInput.addEventListener('change', (e) => {
+      const archivos = Array.from(e.target.files);
+      archivos.forEach(archivo => {
+        const url = URL.createObjectURL(archivo);
+        const nombreLimpio = archivo.name.replace(/\.[^/.]+$/, '');
+        crearTarjetaSonido(nombreLimpio, url);
+      });
+      fileInput.value = '';
+    });
 
-    function stopAllSounds() {
-      boardState.activeAudios.forEach((audio, id) => {
+    // Detener todos los audios
+    stopAllBtn.addEventListener('click', () => {
+      instanciasAudio.forEach(audio => {
         audio.pause();
         audio.currentTime = 0;
-        const card = document.querySelector(`.pad-card[data-id="${id}"]`);
-        if (card) {
-          card.classList.remove("playing");
-          const bar = card.querySelector(".pad-progress-bar");
-          if (bar) bar.style.width = "0%";
-        }
-      });
-      boardState.activeAudios.clear();
-      boardState.currentMainPadId = null;
-      document.getElementById("nowDot").classList.remove("active");
-      document.getElementById("nowTitle").textContent = "Listo para disparar";
-      document.getElementById("nowSub").textContent = "Pulsa un pad o teclas 1–9";
-      document.getElementById("seekSlider").value = 0;
-      document.getElementById("timeCurrent").textContent = "0:00";
-      document.getElementById("timeTotal").textContent = "0:00";
-    }
-
-    function togglePlayPad(pad) {
-      if (boardState.activeAudios.has(pad.id)) {
-        const existing = boardState.activeAudios.get(pad.id);
-        existing.pause();
-        existing.currentTime = 0;
-        boardState.activeAudios.delete(pad.id);
-        renderPads();
-        if (boardState.currentMainPadId === pad.id) {
-          document.getElementById("nowDot").classList.remove("active");
-        }
-        return;
-      }
-
-      const src = pad.audioBase64 || pad.url;
-      if (!src) {
-        showToast("⚠️ Este pad no tiene archivo de audio asignado.");
-        return;
-      }
-
-      const audio = new Audio(src);
-      const masterVol = parseFloat(document.getElementById("masterVolume").value || "1");
-      audio.volume = Math.min(1, Math.max(0, (pad.volume ?? 1) * masterVol));
-      audio.loop = !!pad.loop;
-
-      boardState.activeAudios.set(pad.id, audio);
-      boardState.currentMainPadId = pad.id;
-
-      document.getElementById("nowDot").classList.add("active");
-      document.getElementById("nowTitle").textContent = pad.name;
-      document.getElementById("nowSub").textContent = `${pad.board || "General"} ${pad.loop ? "• Bucle activo" : ""}`;
-
-      audio.addEventListener("timeupdate", () => {
-        const card = document.querySelector(`.pad-card[data-id="${pad.id}"]`);
-        if (card && audio.duration) {
-          const pct = (audio.currentTime / audio.duration) * 100;
-          const bar = card.querySelector(".pad-progress-bar");
-          if (bar) bar.style.width = `${pct}%`;
-        }
-        if (boardState.currentMainPadId === pad.id && audio.duration) {
-          document.getElementById("seekSlider").value = (audio.currentTime / audio.duration) * 100;
-          document.getElementById("timeCurrent").textContent = formatTime(audio.currentTime);
-          document.getElementById("timeTotal").textContent = formatTime(audio.duration);
-        }
-      });
-
-      audio.addEventListener("ended", () => {
-        if (!audio.loop) {
-          boardState.activeAudios.delete(pad.id);
-          renderPads();
-          if (boardState.currentMainPadId === pad.id) {
-            document.getElementById("nowDot").classList.remove("active");
-          }
-        }
-      });
-
-      audio.play().catch((err) => {
-        boardState.activeAudios.delete(pad.id);
-        renderPads();
-        showToast(`⚠️ No se pudo cargar "${pad.url}". Comprueba que el MP3 esté en la carpeta audios/`);
-        console.error(err);
-      });
-
-      renderPads();
-    }
-
-    function renderPads() {
-      const grid = document.getElementById("padsGrid");
-      const term = boardState.search.trim().toLowerCase();
-
-      const filtered = boardState.pads
-        .slice()
-        .sort((a, b) => (a.order ?? 999) - (b.order ?? 999))
-        .filter((p) => {
-          const matchBoard = boardState.activeBoard === "all" || (p.board || "General") === boardState.activeBoard;
-          const matchSearch = !term || p.name.toLowerCase().includes(term) || (p.board || "").toLowerCase().includes(term);
-          return matchBoard && matchSearch;
-        });
-
-      grid.innerHTML = "";
-
-      filtered.forEach((pad, idx) => {
-        const isPlaying = boardState.activeAudios.has(pad.id);
-        const card = document.createElement("div");
-        card.className = `pad-card ${isPlaying ? "playing" : ""}`;
-        card.dataset.id = pad.id;
-        card.style.borderColor = isPlaying ? "#60a5fa" : (pad.color || "var(--border)");
-
-        card.innerHTML = `
-          <div class="pad-top">
-            <span class="pad-key">${idx < 9 ? `Tecla ${idx + 1}` : pad.board || "Pad"}</span>
-            <div class="pad-actions">
-              <button class="icon-btn btn-edit" title="Editar">✏️</button>
-              <button class="icon-btn btn-del" title="Eliminar">🗑️</button>
-            </div>
-          </div>
-          <div class="pad-title">${pad.name}</div>
-          <div class="pad-meta">
-            <span>${pad.board || "General"}</span>
-            <span>${pad.loop ? "🔁 Loop" : "▶️ 1x"} • ${Math.round((pad.volume ?? 1) * 100)}%</span>
-          </div>
-          <div class="pad-progress-bar" style="background:${pad.color || "var(--accent)"}"></div>
-        `;
-
-        card.addEventListener("click", (e) => {
-          if (e.target.closest(".btn-edit") || e.target.closest(".btn-del")) return;
-          togglePlayPad(pad);
-        });
-
-        card.querySelector(".btn-edit").addEventListener("click", () => openEditModal(pad));
-        card.querySelector(".btn-del").addEventListener("click", async () => {
-          if (boardState.activeAudios.has(pad.id)) {
-            boardState.activeAudios.get(pad.id).pause();
-            boardState.activeAudios.delete(pad.id);
-          }
-          await deletePadFromLocalDB(pad.id);
-          await deletePadFromFirestore(pad.id);
-          boardState.pads = await getAllPadsFromLocalDB();
-          renderPads();
-          showToast("🗑️ Pad eliminado");
-        });
-
-        grid.appendChild(card);
-      });
-    }
-
-    const soundModal = document.getElementById("soundModal");
-    const cloudModal = document.getElementById("cloudModal");
-
-    function openEditModal(pad = null) {
-      document.getElementById("soundModalTitle").textContent = pad ? "Editar Pad de Sonido" : "Añadir Nuevo Sonido";
-      document.getElementById("editPadId").value = pad ? pad.id : "";
-      document.getElementById("padNameInput").value = pad ? pad.name : "";
-      document.getElementById("padBoardInput").value = pad ? (pad.board || "Escena 1") : "Escena 1";
-      document.getElementById("padColorInput").value = pad ? (pad.color || "#3b82f6") : "#3b82f6";
-      document.getElementById("padUrlInput").value = pad ? (pad.url || "") : "";
-      document.getElementById("padFileInput").value = "";
-      const vol = pad ? (pad.volume ?? 1) : 1;
-      document.getElementById("padVolInput").value = vol;
-      document.getElementById("volLabel").textContent = `${Math.round(vol * 100)}%`;
-      document.getElementById("padLoopInput").checked = pad ? !!pad.loop : false;
-      soundModal.showModal();
-    }
-
-    document.getElementById("padVolInput").addEventListener("input", (e) => {
-      document.getElementById("volLabel").textContent = `${Math.round(e.target.value * 100)}%`;
-    });
-
-    document.getElementById("btnAddSound").addEventListener("click", () => openEditModal(null));
-    document.getElementById("btnCancelSound").addEventListener("click", () => soundModal.close());
-
-    document.getElementById("soundForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const id = document.getElementById("editPadId").value || `pad-${Date.now()}`;
-      const existing = boardState.pads.find((p) => p.id === id);
-      const fileInput = document.getElementById("padFileInput");
-      let audioBase64 = existing ? existing.audioBase64 : null;
-
-      if (fileInput.files && fileInput.files[0]) {
-        const file = fileInput.files[0];
-        audioBase64 = await new Promise((resolve) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(reader.result);
-          reader.readAsDataURL(file);
-        });
-      }
-
-      const padObj = {
-        id,
-        name: document.getElementById("padNameInput").value.trim(),
-        board: document.getElementById("padBoardInput").value.trim() || "General",
-        color: document.getElementById("padColorInput").value,
-        url: document.getElementById("padUrlInput").value.trim(),
-        audioBase64,
-        volume: parseFloat(document.getElementById("padVolInput").value),
-        loop: document.getElementById("padLoopInput").checked,
-        order: existing ? existing.order : boardState.pads.length + 1,
-        updatedAt: Date.now()
-      };
-
-      await savePadToLocalDB(padObj);
-      await syncPadToFirestore(padObj);
-      boardState.pads = await getAllPadsFromLocalDB();
-      renderPads();
-      soundModal.close();
-      showToast("✅ Pad guardado correctamente");
-    });
-
-    let mediaRecorder = null;
-    let recordedChunks = [];
-    document.getElementById("btnRecordMic").addEventListener("click", async () => {
-      const btn = document.getElementById("btnRecordMic");
-      if (mediaRecorder && mediaRecorder.state === "recording") {
-        mediaRecorder.stop();
-        btn.textContent = "🎙️ Grabar Voz";
-        btn.classList.remove("btn-danger");
-        return;
-      }
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        recordedChunks = [];
-        mediaRecorder = new MediaRecorder(stream);
-        mediaRecorder.ondataavailable = (ev) => {
-          if (ev.data.size > 0) recordedChunks.push(ev.data);
-        };
-        mediaRecorder.onstop = async () => {
-          stream.getTracks().forEach((t) => t.stop());
-          const blob = new Blob(recordedChunks, { type: "audio/webm" });
-          const base64 = await new Promise((res) => {
-            const r = new FileReader();
-            r.onload = () => res(r.result);
-            r.readAsDataURL(blob);
-          });
-          const newPad = {
-            id: `rec-${Date.now()}`,
-            name: `🎙️ Grabación ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`,
-            board: "Escena 1",
-            color: "#10b981",
-            url: "",
-            audioBase64: base64,
-            volume: 1,
-            loop: false,
-            order: boardState.pads.length + 1,
-            updatedAt: Date.now()
-          };
-          await savePadToLocalDB(newPad);
-          await syncPadToFirestore(newPad);
-          boardState.pads = await getAllPadsFromLocalDB();
-          renderPads();
-          showToast("✅ Grabación añadida al tablero");
-        };
-        mediaRecorder.start();
-        btn.textContent = "⏹️ Detener Grabación";
-        btn.classList.add("btn-danger");
-      } catch {
-        showToast("⚠️ No se pudo acceder al micrófono.");
-      }
-    });
-
-    document.getElementById("btnCloudConfig").addEventListener("click", () => {
-      document.getElementById("firebaseConfigInput").value = localStorage.getItem("pepe_firebase_config") || "";
-      cloudModal.showModal();
-    });
-    document.getElementById("btnCancelCloud").addEventListener("click", () => cloudModal.close());
-    document.getElementById("btnDisconnectCloud").addEventListener("click", () => {
-      localStorage.removeItem("pepe_firebase_config");
-      const btn = document.getElementById("btnCloudConfig");
-      btn.textContent = "☁️ Nube: Local";
-      btn.classList.remove("btn-cloud-ok");
-      cloudModal.close();
-      showToast("🔌 Nube desconectada");
-    });
-    document.getElementById("cloudForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      try {
-        const cfg = parseFirebaseConfig(document.getElementById("firebaseConfigInput").value);
-        localStorage.setItem("pepe_firebase_config", JSON.stringify(cfg));
-        cloudModal.close();
-        await initCloudSync(cfg);
-        showToast("☁️ Conectando con Firebase...");
-      } catch {
-        showToast("⚠️ El formato de firebaseConfig no es válido.");
-      }
-    });
-
-    document.getElementById("btnResetDefaults").addEventListener("click", async () => {
-      stopAllSounds();
-      boardState.pads = await seedDefaultSounds(true);
-      renderPads();
-      showToast("🔄 Los 7 audios por defecto han sido restaurados");
-    });
-
-    document.getElementById("userBadge").textContent = `👤 ${boardState.user}`;
-    document.getElementById("userBadge").addEventListener("click", () => {
-      const next = prompt("Nombre de usuario para sincronizar tablero:", boardState.user);
-      if (next && next.trim()) {
-        boardState.user = next.trim();
-        localStorage.setItem("pepe_user", boardState.user);
-        document.getElementById("userBadge").textContent = `👤 ${boardState.user}`;
-        location.reload();
-      }
-    });
-
-    document.getElementById("boardTabs").addEventListener("click", (e) => {
-      const pill = e.target.closest(".tab-pill");
-      if (!pill) return;
-      document.querySelectorAll(".tab-pill").forEach((p) => p.classList.remove("active"));
-      pill.classList.add("active");
-      boardState.activeBoard = pill.dataset.board;
-      renderPads();
-    });
-
-    document.getElementById("searchInput").addEventListener("input", (e) => {
-      boardState.search = e.target.value;
-      renderPads();
-    });
-
-    document.getElementById("btnStopAll").addEventListener("click", stopAllSounds);
-
-    document.getElementById("btnPauseResume").addEventListener("click", () => {
-      const id = boardState.currentMainPadId;
-      if (!id || !boardState.activeAudios.has(id)) return;
-      const audio = boardState.activeAudios.get(id);
-      if (audio.paused) audio.play();
-      else audio.pause();
-    });
-
-    document.getElementById("seekSlider").addEventListener("input", (e) => {
-      const id = boardState.currentMainPadId;
-      if (!id || !boardState.activeAudios.has(id)) return;
-      const audio = boardState.activeAudios.get(id);
-      if (audio.duration) {
-        audio.currentTime = (e.target.value / 100) * audio.duration;
-      }
-    });
-
-    document.getElementById("masterVolume").addEventListener("input", (e) => {
-      const masterVol = parseFloat(e.target.value);
-      boardState.activeAudios.forEach((audio, id) => {
-        const pad = boardState.pads.find((p) => p.id === id);
-        audio.volume = Math.min(1, Math.max(0, (pad?.volume ?? 1) * masterVol));
       });
     });
-
-    document.addEventListener("keydown", (e) => {
-      if (["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
-      if (e.key === "Escape") {
-        stopAllSounds();
-        return;
-      }
-      const num = parseInt(e.key, 10);
-      if (num >= 1 && num <= 9) {
-        const sorted = boardState.pads.slice().sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
-        if (sorted[num - 1]) togglePlayPad(sorted[num - 1]);
-      }
-    });
-
-    (async function boot() {
-      boardState.pads = await seedDefaultSounds(false);
-      renderPads();
-
-      const savedFirebase = localStorage.getItem("pepe_firebase_config");
-      if (savedFirebase) {
-        try {
-          await initCloudSync(JSON.parse(savedFirebase));
-        } catch {}
-      }
-    })();
   </script>
+
 </body>
 </html>

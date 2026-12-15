@@ -1,1226 +1,2357 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pepe Soundboard — Estudio y Directo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Pepe Soundboard — Mesa de Sonidos MP3</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tipografía Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
+    /* Estética oscura moderna tipo Launchpad / Mesa de sonido */
     :root {
-      --bg-main: #0b0f19;
-      --bg-panel: #131926;
-      --bg-card: #1a2234;
-      --bg-card-hover: #222d44;
-      --border: #2a354d;
-      --text-main: #f1f5f9;
-      --text-muted: #94a3b8;
-      --accent: #3b82f6;
-      --accent-hover: #2563eb;
-      --danger: #ef4444;
-      --success: #10b981;
-      --warning: #f59e0b;
+      --bg-studio: #0B0D11;
+      --bg-panel: #13161E;
+      --bg-pad: #181C26;
+      --bg-pad-hover: #1E2330;
+      --border-subtle: #262C3A;
     }
 
     * {
       box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-studio);
+      color: #F3F4F6;
       margin: 0;
       padding: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      min-height: 100dvh;
+      overflow-x: hidden;
     }
 
-    body {
-      background-color: var(--bg-main);
-      color: var(--text-main);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      padding-bottom: 105px;
-    }
-
-    header {
-      background: var(--bg-panel);
-      border-bottom: 1px solid var(--border);
-      padding: 14px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      position: sticky;
-      top: 0;
-      z-index: 50;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .brand h1 {
-      font-size: 1.25rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      background: linear-gradient(90deg, #60a5fa, #a78bfa);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .badge-user {
-      background: rgba(59, 130, 246, 0.16);
-      border: 1px solid rgba(59, 130, 246, 0.35);
-      color: #93c5fd;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .btn {
-      background: var(--bg-card);
-      color: var(--text-main);
-      border: 1px solid var(--border);
-      padding: 8px 13px;
-      border-radius: 10px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: all 0.15s ease;
-    }
-
-    .btn:hover {
-      background: var(--bg-card-hover);
-      border-color: #475569;
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-
-    .btn-primary:hover {
-      background: var(--accent-hover);
-    }
-
-    .btn-danger {
-      background: rgba(239, 68, 68, 0.15);
-      border-color: rgba(239, 68, 68, 0.4);
-      color: #fca5a5;
-    }
-
-    .btn-danger:hover {
-      background: rgba(239, 68, 68, 0.28);
-    }
-
-    .btn-cloud-ok {
-      border-color: rgba(16, 185, 129, 0.5);
-      color: #6ee7b7;
-      background: rgba(16, 185, 129, 0.12);
-    }
-
-    .controls-bar {
-      max-width: 1280px;
-      width: 100%;
-      margin: 18px auto 6px;
-      padding: 0 20px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .search-box {
-      flex: 1;
-      min-width: 220px;
-      max-width: 380px;
+    /* Sliders personalizados con Pointer Events para arrastre libre fluido (ratón y táctil) */
+    .custom-slider-track {
       position: relative;
-    }
-
-    .search-box input {
-      width: 100%;
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      color: var(--text-main);
-      padding: 9px 14px;
-      border-radius: 10px;
-      font-size: 0.9rem;
-      outline: none;
-    }
-
-    .search-box input:focus {
-      border-color: var(--accent);
-    }
-
-    .board-tabs {
+      height: 22px;
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
       align-items: center;
-    }
-
-    .tab-pill {
-      padding: 7px 14px;
-      border-radius: 999px;
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      font-size: 0.85rem;
-      font-weight: 600;
       cursor: pointer;
-      transition: 0.15s;
-    }
-
-    .tab-pill.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-
-    main {
-      max-width: 1280px;
-      width: 100%;
-      margin: 14px auto;
-      padding: 0 20px;
-      flex: 1;
-    }
-
-    .pads-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 16px;
-    }
-
-    .pad-card {
-      background: var(--bg-card);
-      border: 2px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      min-height: 158px;
-      cursor: pointer;
-      position: relative;
-      transition: transform 0.12s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+      touch-action: none;
       user-select: none;
-      overflow: hidden;
+      -webkit-user-select: none;
     }
-
-    .pad-card:hover {
-      transform: translateY(-2px);
-      background: var(--bg-card-hover);
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+    .custom-slider-rail {
+      position: relative;
+      width: 100%;
+      height: 7px;
+      border-radius: 9999px;
+      background-color: #283042;
+      overflow: visible;
     }
-
-    .pad-card.playing {
-      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.45), 0 12px 28px rgba(0, 0, 0, 0.45);
-    }
-
-    .pad-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-    }
-
-    .pad-key {
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--text-muted);
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 6px;
-    }
-
-    .pad-actions {
-      display: flex;
-      gap: 4px;
-      z-index: 5;
-    }
-
-    .icon-btn {
-      background: rgba(15, 23, 42, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      color: var(--text-muted);
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      font-size: 0.8rem;
-    }
-
-    .icon-btn:hover {
-      color: #fff;
-      background: rgba(59, 130, 246, 0.4);
-    }
-
-    .pad-title {
-      font-size: 1.02rem;
-      font-weight: 700;
-      margin: 12px 0 6px;
-      line-height: 1.3;
-      word-break: break-word;
-    }
-
-    .pad-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      margin-top: auto;
-      padding-top: 8px;
-    }
-
-    .pad-progress-bar {
+    .custom-slider-fill {
       position: absolute;
-      bottom: 0;
       left: 0;
-      height: 5px;
-      background: var(--accent);
-      width: 0%;
-      transition: width 0.1s linear;
-    }
-
-    .player-bar {
-      position: fixed;
+      top: 0;
       bottom: 0;
-      left: 0;
-      right: 0;
-      background: rgba(19, 25, 38, 0.96);
-      backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border);
-      padding: 12px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      z-index: 60;
-    }
-
-    .now-playing {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 200px;
-    }
-
-    .now-dot {
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
-      background: #475569;
-    }
-
-    .now-dot.active {
-      background: var(--success);
-      box-shadow: 0 0 10px var(--success);
-    }
-
-    .seek-wrap {
-      flex: 1;
-      min-width: 220px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 0.8rem;
-      color: var(--text-muted);
-    }
-
-    .seek-wrap input[type="range"] {
-      flex: 1;
-      accent-color: var(--accent);
-      cursor: pointer;
-    }
-
-    .master-controls {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    dialog {
-      margin: auto;
-      background: var(--bg-panel);
-      color: var(--text-main);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 22px;
-      width: min(92vw, 480px);
-      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
-    }
-
-    dialog::backdrop {
-      background: rgba(0, 0, 0, 0.7);
-      backdrop-filter: blur(3px);
-    }
-
-    .modal-title {
-      font-size: 1.15rem;
-      font-weight: 700;
-      margin-bottom: 14px;
-    }
-
-    .form-group {
-      margin-bottom: 13px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .form-group label {
-      font-size: 0.84rem;
-      color: var(--text-muted);
-      font-weight: 600;
-    }
-
-    .form-group input,
-    .form-group textarea,
-    .form-group select {
-      background: var(--bg-main);
-      border: 1px solid var(--border);
-      color: var(--text-main);
-      padding: 9px 12px;
-      border-radius: 10px;
-      font-size: 0.9rem;
-      outline: none;
-    }
-
-    .form-row {
-      display: flex;
-      gap: 12px;
-    }
-
-    .form-row > * {
-      flex: 1;
-    }
-
-    .modal-footer {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      margin-top: 18px;
-    }
-
-    .toast {
-      position: fixed;
-      top: 74px;
-      right: 20px;
-      background: #1e293b;
-      border: 1px solid var(--border);
-      color: #fff;
-      padding: 10px 16px;
-      border-radius: 10px;
-      font-size: 0.86rem;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.45);
-      z-index: 100;
-      opacity: 0;
+      border-radius: 9999px;
+      background-color: var(--fill-color, #10B981);
       pointer-events: none;
-      transition: opacity 0.2s;
+    }
+    .custom-slider-thumb {
+      position: absolute;
+      top: 50%;
+      width: 17px;
+      height: 17px;
+      border-radius: 9999px;
+      background-color: #F8FAFC;
+      border: 2.5px solid var(--fill-color, #10B981);
+      transform: translate(-50%, -50%);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+      pointer-events: none;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .custom-slider-track:hover .custom-slider-thumb,
+    .custom-slider-track.is-dragging .custom-slider-thumb {
+      transform: translate(-50%, -50%) scale(1.22);
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.22), 0 2px 8px rgba(0, 0, 0, 0.75);
     }
 
-    .toast.show {
-      opacity: 1;
+    /* Pulso de reproducción activa en el pad */
+    @keyframes padPulseRing {
+      0%, 100% { box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.5), 0 8px 24px -4px rgba(16, 185, 129, 0.25); }
+      50% { box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.85), 0 10px 28px -2px rgba(16, 185, 129, 0.38); }
+    }
+    .pad-playing {
+      animation: padPulseRing 2s ease-in-out infinite;
+    }
+
+    /* Animación ecualizador de 3 barras en pad sonando */
+    @keyframes eqBar {
+      0%, 100% { transform: scaleY(0.3); }
+      50% { transform: scaleY(1); }
+    }
+    .eq-bar-1 { animation: eqBar 0.55s ease-in-out infinite; transform-origin: bottom; }
+    .eq-bar-2 { animation: eqBar 0.42s ease-in-out 0.15s infinite; transform-origin: bottom; }
+    .eq-bar-3 { animation: eqBar 0.65s ease-in-out 0.3s infinite; transform-origin: bottom; }
+
+    /* Indicador visual al arrastrar un pad para reordenar */
+    .pad-drag-over {
+      outline: 2px dashed #38BDF8;
+      outline-offset: 2px;
+      transform: scale(1.01);
+    }
+    .pad-dragging {
+      opacity: 0.45;
     }
   </style>
 </head>
-<body>
+<body class="flex flex-col min-h-dvh bg-[#0B0D11] text-slate-100 select-none"
+      ondragover="handleGlobalFileDragOver(event)"
+      ondragleave="handleGlobalFileDragLeave(event)"
+      ondrop="handleGlobalFileDrop(event)">
 
-  <header>
-    <div class="brand">
-      <h1>🎛️ Pepe Soundboard</h1>
-      <span class="badge-user" id="userBadge" title="Cambiar perfil">👤 DavidMesa</span>
+  <!-- Overlay cuando se arrastran nuevos archivos MP3 desde el equipo en cualquier momento -->
+  <div id="globalDropOverlay" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-6 pointer-events-none">
+    <div class="border-2 border-dashed border-emerald-400 bg-slate-900/95 rounded-3xl p-8 max-w-md w-full text-center shadow-2xl">
+      <div class="text-5xl mb-3">🎛️</div>
+      <h2 class="text-lg font-bold text-white">Suelta tus archivos MP3 aquí</h2>
+      <p class="text-sm text-slate-400 mt-1">Se añadirán al instante como pads sin cortar lo que está sonando.</p>
     </div>
+  </div>
 
-    <div class="toolbar">
-      <button class="btn btn-primary" id="btnAddSound">➕ Añadir Sonido</button>
-      <button class="btn" id="btnRecordMic">🎙️ Grabar Voz</button>
-      <button class="btn" id="btnCloudConfig">☁️ Nube: Local</button>
-      <button class="btn" id="btnResetDefaults" title="Restaurar los 7 audios por defecto">🔄 Restaurar Escenas</button>
-      <button class="btn btn-danger" id="btnStopAll">⏹️ Parar Todo (Esc)</button>
+  <!-- ===================================================================== -->
+  <!-- 1. BARRA SUPERIOR DE CONTROL (SIN VENTANAS NI DIÁLOGOS)               -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-30 bg-[#11141C]/95 backdrop-blur-md border-b border-slate-800/90 px-3 sm:px-6 py-3">
+    <div class="max-w-7xl mx-auto flex flex-col gap-3">
+      
+      <!-- Fila principal: Marca, Navegación SoundBoard, Importación directa y Acceso de Usuario -->
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+        
+        <!-- Identidad + Botón Volver a Mis SoundBoards + Importar MP3 -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-500/20 to-cyan-500/20 border border-emerald-500/30 flex items-center justify-center text-xl shadow-inner flex-shrink-0">
+            🎛️
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">Pepe Soundboard</h1>
+              <span id="padCountBadge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700">0 pads</span>
+            </div>
+            <div class="flex items-center gap-2 mt-0.5">
+              <span id="activeBoardTitleHeader" class="text-[11px] font-medium text-emerald-400 truncate max-w-[180px] sm:max-w-[260px]">Sin SoundBoard abierta</span>
+              <span id="autoSaveBadge" class="hidden items-center gap-1 text-[10px] font-medium text-slate-400 bg-slate-800/80 px-2 py-0.5 rounded-full border border-slate-700/80">
+                Guardado automáticamente ✓
+              </span>
+            </div>
+          </div>
+
+          <!-- Botón volver al menú de SoundBoards (visible cuando hay usuario y soundboard abierta) -->
+          <button type="button" id="backToBoardsBtn" onclick="openBoardsMenuView()" class="hidden min-h-[40px] px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 font-semibold text-xs border border-slate-700 items-center gap-1.5 transition-all cursor-pointer">
+            <span>← Mis SoundBoards</span>
+          </button>
+
+          <!-- Input oculto múltiple -->
+          <input type="file" id="mp3FileInput" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac" multiple class="hidden" onchange="handleFileInputSelect(event)" />
+
+          <!-- Botón grande Importar MP3 (visible en vista de mesa de sonido) -->
+          <button type="button" id="headerImportBtn" onclick="document.getElementById('mp3FileInput').click()" class="min-h-[40px] px-3.5 sm:px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-lg shadow-emerald-500/20 transition-all cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+            </svg>
+            <span>Importar MP3</span>
+          </button>
+        </div>
+
+        <!-- Controles principales: Siguiente, Parar todo, Volumen Maestro y Botón Acceder / Usuario -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+          <!-- Botones rápidos de reproducción en barra superior -->
+          <div id="headerTransportControls" class="flex items-center gap-1.5">
+            <button type="button" onclick="playNextSequentialSound()" title="Siguiente sonido en orden (Barra espaciadora)" class="min-h-[40px] px-3 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/35 font-semibold text-xs flex items-center gap-1.5 transition-all cursor-pointer">
+              <span>⏭</span>
+              <span class="hidden md:inline">Siguiente</span>
+            </button>
+            <button type="button" onclick="stopAllSounds()" title="Parar todos los sonidos (Tecla Esc)" class="min-h-[40px] px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/35 font-semibold text-xs flex items-center gap-1.5 transition-all cursor-pointer">
+              <span>⏹</span>
+              <span class="hidden md:inline">Parar todo</span>
+            </button>
+          </div>
+
+          <!-- Control de Volumen Maestro + Silencio (Mute) con arrastre libre -->
+          <div id="headerMasterVolumeBox" class="flex items-center gap-2 bg-[#181C26] border border-slate-800 rounded-xl px-2.5 py-1.5 min-h-[40px]">
+            <button type="button" id="masterMuteBtn" onclick="toggleMasterMute()" title="Silenciar / Activar sonido maestro" class="w-7 h-7 rounded-lg flex items-center justify-center text-slate-300 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer">
+              🔊
+            </button>
+            <div
+              id="masterVolumeSlider"
+              role="slider"
+              aria-label="Volumen maestro"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="100"
+              style="--fill-color: #10B981;"
+              onpointerdown="startMasterVolumeDrag(event)"
+              onpointermove="moveMasterVolumeDrag(event)"
+              onpointerup="endMasterVolumeDrag(event)"
+              onpointercancel="endMasterVolumeDrag(event)"
+              title="Arrastra libremente para ajustar el volumen maestro"
+              class="custom-slider-track w-20 sm:w-24"
+            >
+              <div class="custom-slider-rail">
+                <div id="masterVolumeFill" class="custom-slider-fill" style="width: 100%;"></div>
+                <div id="masterVolumeThumb" class="custom-slider-thumb" style="left: 100%;"></div>
+              </div>
+            </div>
+            <span id="masterVolumeLabel" class="text-[11px] font-mono text-slate-400 w-9 text-right tabular-nums">100%</span>
+          </div>
+
+          <!-- Botón ACCEDER (cuando no hay usuario) -->
+          <button type="button" id="loginHeaderBtn" onclick="openLoginModal()" class="min-h-[40px] px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-bold text-xs sm:text-sm flex items-center gap-2 shadow-lg shadow-amber-500/20 transition-all cursor-pointer">
+            <span>👤</span>
+            <span>Acceder</span>
+          </button>
+
+          <!-- Pill de Usuario Activo (cuando hay sesión iniciada, ej. DavidMesa) -->
+          <div id="userAccountMenuWrapper" class="hidden relative">
+            <button type="button" onclick="toggleUserDropdown(event)" class="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#181C26] hover:bg-[#222836] border border-emerald-500/40 text-slate-100 font-semibold text-xs sm:text-sm flex items-center gap-2 transition-all cursor-pointer">
+              <span id="userAvatarInitials" class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center justify-center text-xs font-extrabold">DM</span>
+              <span id="activeUsernameLabel">@DavidMesa</span>
+              <span class="text-slate-400 text-[10px]">▼</span>
+            </button>
+
+            <!-- Menú desplegable de cuenta -->
+            <div id="userDropdownMenu" class="hidden absolute right-0 mt-2 w-56 rounded-2xl bg-[#161A24] border border-slate-700/90 shadow-2xl py-1.5 z-50 text-xs">
+              <div class="px-3.5 py-2 border-b border-slate-800">
+                <p class="text-[11px] text-slate-400">Sesión guardada en dispositivo</p>
+                <p id="dropdownUsernameFull" class="font-bold text-white truncate mt-0.5">DavidMesa</p>
+              </div>
+              <button type="button" onclick="closeUserDropdown(); openBoardsMenuView();" class="w-full text-left px-3.5 py-2.5 text-slate-200 hover:bg-slate-800 flex items-center gap-2 cursor-pointer">
+                <span>🗂️</span>
+                <span>Mis SoundBoards</span>
+              </button>
+              <button type="button" onclick="closeUserDropdown(); openLoginModal();" class="w-full text-left px-3.5 py-2.5 text-slate-200 hover:bg-slate-800 flex items-center gap-2 cursor-pointer">
+                <span>🔄</span>
+                <span>Cambiar de usuario</span>
+              </button>
+              <button type="button" onclick="closeUserDropdown(); logoutUser();" class="w-full text-left px-3.5 py-2.5 text-rose-400 hover:bg-rose-500/10 flex items-center gap-2 border-t border-slate-800 cursor-pointer">
+                <span>🚪</span>
+                <span>Cerrar sesión</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fila secundaria: Selectores globales de comportamiento (visible en vista de mesa de sonido) -->
+      <div id="headerSecondaryControlsRow" class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80 text-xs">
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Selector de canal: Uno a la vez vs Mezcla simultánea -->
+          <div class="flex items-center gap-1 bg-[#181C26] p-1 rounded-xl border border-slate-800">
+            <button type="button" id="channelMode-single" onclick="setChannelMode('single')" class="px-2.5 py-1 rounded-lg font-semibold transition-all bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 cursor-pointer">
+              Uno a la vez
+            </button>
+            <button type="button" id="channelMode-mix" onclick="setChannelMode('mix')" class="px-2.5 py-1 rounded-lg font-medium text-slate-400 hover:text-slate-200 transition-all border border-transparent cursor-pointer">
+              Mezcla libre
+            </button>
+          </div>
+
+          <!-- Selector al volver a pulsar el mismo pad: Reiniciar vs Play/Pausa -->
+          <div class="flex items-center gap-1 bg-[#181C26] p-1 rounded-xl border border-slate-800">
+            <button type="button" id="retriggerMode-restart" onclick="setRetriggerMode('restart')" class="px-2.5 py-1 rounded-lg font-semibold transition-all bg-amber-500/20 text-amber-300 border border-amber-500/40 cursor-pointer">
+              Disparo rápido
+            </button>
+            <button type="button" id="retriggerMode-pause" onclick="setRetriggerMode('pause')" class="px-2.5 py-1 rounded-lg font-medium text-slate-400 hover:text-slate-200 transition-all border border-transparent cursor-pointer">
+              Play / Pausa
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span class="hidden lg:inline text-[11px] text-slate-500">Atajos: Teclas 1–0 · Espacio (Siguiente) · Esc (Parar)</span>
+          <button type="button" id="clearAllBtn" onclick="clearAllPads()" class="hidden px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 border border-slate-700 font-medium transition-colors cursor-pointer">
+            Vaciar mesa
+          </button>
+        </div>
+      </div>
+
     </div>
   </header>
 
-  <div class="controls-bar">
-    <div class="board-tabs" id="boardTabs">
-      <button class="tab-pill active" data-board="all">Todos</button>
-      <button class="tab-pill" data-board="Escena 1">Escena 1</button>
-      <button class="tab-pill" data-board="Escenas 2 y 3">Escenas 2 y 3</button>
-      <button class="tab-pill" data-board="Escena 4">Escena 4</button>
-      <button class="tab-pill" data-board="Escena 5">Escena 5</button>
-      <button class="tab-pill" data-board="Música">Música</button>
+  <!-- ===================================================================== -->
+  <!-- 2. ZONA PRINCIPAL: MENÚ DE SOUNDBOARDS + MESA DE PADS                 -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col gap-4">
+
+    <!-- VISTA A: MENÚ DE SOUNDBOARDS DEL USUARIO (ej. DavidMesa) -->
+    <section id="boardsDashboardView" class="hidden flex-col gap-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#13161E] border border-slate-800 rounded-3xl p-5 sm:p-6">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 mb-2">
+            💾 Base de datos IndexedDB activa
+          </span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
+            SoundBoards de <span id="dashboardUserHeading" class="text-emerald-400">DavidMesa</span>
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">
+            Todos tus MP3, volúmenes, bucles y orden se guardan automáticamente en tu navegador aunque salgas o cierres la página.
+          </p>
+        </div>
+
+        <button type="button" onclick="openCreateBoardForm()" class="min-h-[46px] px-5 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 transition-all cursor-pointer flex-shrink-0">
+          <span class="text-lg leading-none">+</span>
+          <span>Nueva SoundBoard</span>
+        </button>
+      </div>
+
+      <!-- Formulario en línea para crear nueva SoundBoard -->
+      <div id="createBoardInlineBox" class="hidden bg-[#181C26] border border-emerald-500/40 rounded-2xl p-4 sm:p-5 shadow-xl">
+        <form onsubmit="handleCreateBoardSubmit(event)" class="flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
+          <div class="flex-1">
+            <label for="newBoardNameInput" class="block text-xs font-semibold text-slate-300 mb-1.5">Nombre de la nueva SoundBoard</label>
+            <input type="text" id="newBoardNameInput" required placeholder="Ej. Directos, Concierto, Efectos de radio, Ensayos..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="submit" class="min-h-[42px] px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm cursor-pointer">
+              Crear y abrir
+            </button>
+            <button type="button" onclick="closeCreateBoardForm()" class="min-h-[42px] px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs sm:text-sm cursor-pointer">
+              Cancelar
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Cuadrícula de SoundBoards guardadas -->
+      <div id="userBoardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pb-8">
+        <!-- Tarjetas de SoundBoards generadas dinámicamente -->
+      </div>
+    </section>
+
+    <!-- VISTA B: MESA DE SONIDOS ACTIVA (PADS + DROPZONE) -->
+    <div id="soundboardWorkspaceView" class="flex-1 flex flex-col gap-4">
+      
+      <!-- Banner de aviso discreto si no ha iniciado sesión todavía -->
+      <div id="guestPersistenceNotice" class="rounded-2xl bg-amber-500/10 border border-amber-500/30 px-4 py-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2.5 text-xs text-amber-200">
+          <span class="text-base">💡</span>
+          <span>Estás en modo temporal. Pulsa <strong>Acceder</strong> con tu usuario <strong>DavidMesa</strong> para guardar tus SoundBoards y sus MP3 automáticamente para siempre.</span>
+        </div>
+        <button type="button" onclick="openLoginModal()" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs flex-shrink-0 cursor-pointer">
+          Acceder como DavidMesa
+        </button>
+      </div>
+
+      <!-- Barra de título editable de la SoundBoard abierta -->
+      <div id="activeBoardMetaBar" class="hidden items-center justify-between gap-3 bg-[#13161E] border border-slate-800/90 rounded-2xl px-4 py-2.5">
+        <div class="flex items-center gap-2 min-w-0 flex-1">
+          <span class="text-sm">🗂️</span>
+          <div id="activeBoardNameDisplayBox" class="flex items-center gap-2 min-w-0">
+            <h2 id="activeBoardNameHeading" class="text-sm sm:text-base font-bold text-white truncate">Principal — DavidMesa</h2>
+            <button type="button" onclick="enableActiveBoardRename()" title="Renombrar esta SoundBoard" class="p-1 rounded-lg text-slate-400 hover:text-emerald-300 hover:bg-slate-800 text-xs cursor-pointer">
+              ✏️
+            </button>
+          </div>
+        </div>
+        <span id="saveStatusDetailedText" class="text-[11px] font-medium text-emerald-400 flex-shrink-0">
+          Guardado automáticamente ✓
+        </span>
+      </div>
+
+      <!-- Franja compacta siempre accesible para arrastrar o añadir más MP3 -->
+      <div id="topDropBanner" onclick="document.getElementById('mp3FileInput').click()" class="group rounded-2xl border-2 border-dashed border-slate-800 hover:border-emerald-500/60 bg-[#13161E]/70 hover:bg-[#171B26] px-4 py-3.5 transition-all cursor-pointer flex flex-col sm:flex-row items-center justify-between gap-2">
+        <div class="flex items-center gap-3 text-center sm:text-left">
+          <span class="w-9 h-9 rounded-xl bg-slate-800/90 group-hover:bg-emerald-500/20 text-lg flex items-center justify-center transition-colors">📂</span>
+          <div>
+            <p class="text-xs sm:text-sm font-semibold text-slate-200 group-hover:text-white">
+              Arrastra aquí tus archivos MP3 (o haz clic para seleccionarlos todos a la vez)
+            </p>
+            <p class="text-[11px] text-slate-400">
+              Acepta MP3, WAV, OGG, M4A, AAC y FLAC · Se guardan automáticamente en tu SoundBoard sin cortar la reproducción.
+            </p>
+          </div>
+        </div>
+        <span class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-800 group-hover:bg-emerald-500 group-hover:text-slate-950 text-slate-300 transition-colors flex-shrink-0">
+          + Añadir audios
+        </span>
+      </div>
+
+      <!-- Estado vacío inicial -->
+      <div id="emptyStateBox" class="flex-1 flex flex-col items-center justify-center text-center py-12 px-4 rounded-3xl border border-slate-800/80 bg-[#12151D]">
+        <div class="w-16 h-16 rounded-3xl bg-slate-800/80 border border-slate-700 flex items-center justify-center text-3xl mb-4 shadow-inner">
+          🎵
+        </div>
+        <h2 class="text-lg sm:text-xl font-bold text-white">Esta SoundBoard está vacía</h2>
+        <p class="text-sm text-slate-400 max-w-md mt-1.5 leading-relaxed">
+          Importa una carpeta o varios archivos <strong>MP3</strong> de golpe. Quedarán guardados automáticamente en tu cuenta para que sigan aquí cada vez que entres.
+        </p>
+        <button type="button" onclick="document.getElementById('mp3FileInput').click()" class="mt-5 min-h-[46px] px-6 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-bold text-sm shadow-lg shadow-emerald-500/20 transition-all cursor-pointer">
+          Seleccionar archivos MP3
+        </button>
+      </div>
+
+      <!-- Cuadrícula de Pads de sonido -->
+      <div id="padsGrid" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5 pb-10">
+        <!-- Los pads se renderizan dinámicamente aquí -->
+      </div>
     </div>
 
-    <div class="search-box">
-      <input type="text" id="searchInput" placeholder="Buscar sonido o canción..." />
-    </div>
-  </div>
-
-  <main>
-    <div class="pads-grid" id="padsGrid"></div>
   </main>
 
-  <div class="player-bar">
-    <div class="now-playing">
-      <span class="now-dot" id="nowDot"></span>
-      <div>
-        <div id="nowTitle" style="font-weight:700;font-size:0.9rem;">Listo para disparar</div>
-        <div id="nowSub" style="font-size:0.75rem;color:var(--text-muted);">Pulsa un pad o teclas 1–9</div>
+  <!-- ===================================================================== -->
+  <!-- MODAL DE ACCESO DE USUARIO (ACCEDER -> DAVIDMESA U OTRO USUARIO)       -->
+  <!-- ===================================================================== -->
+  <div id="loginModalBackdrop" onclick="closeLoginModal()" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="w-full max-w-md rounded-3xl bg-[#151923] border border-slate-700/90 p-6 shadow-2xl space-y-5">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 mb-1.5">
+            Base de Datos Local · Pepe Soundboard
+          </span>
+          <h2 class="text-xl font-extrabold text-white">Acceder a tus SoundBoards</h2>
+          <p class="text-xs text-slate-400 mt-1">
+            Introduce tu nombre de usuario para cargar tus mesas de sonido y todos tus archivos MP3 guardados.
+          </p>
+        </div>
+        <button type="button" onclick="closeLoginModal()" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-sm cursor-pointer">
+          ✕
+        </button>
       </div>
-    </div>
 
-    <div class="seek-wrap">
-      <span id="timeCurrent">0:00</span>
-      <input type="range" id="seekSlider" min="0" max="100" value="0" />
-      <span id="timeTotal">0:00</span>
-    </div>
+      <!-- Acceso rápido preconfigurado para DavidMesa -->
+      <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-extrabold flex items-center justify-center text-sm">
+            DM
+          </div>
+          <div>
+            <div class="text-sm font-bold text-white">DavidMesa</div>
+            <div class="text-[11px] text-emerald-300/90">Usuario principal preconfigurado</div>
+          </div>
+        </div>
+        <button type="button" onclick="loginWithUsername('DavidMesa')" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow-md transition-all cursor-pointer">
+          Entrar directo
+        </button>
+      </div>
 
-    <div class="master-controls">
-      <label style="font-size:0.8rem;color:var(--text-muted);display:flex;align-items:center;gap:6px;">
-        🔊 <input type="range" id="masterVolume" min="0" max="1" step="0.05" value="1" style="width:90px;accent-color:var(--accent);" />
-      </label>
-      <button class="btn" id="btnPauseResume">⏯️ Pausa</button>
+      <!-- Formulario para escribir DavidMesa o cualquier otro usuario -->
+      <form onsubmit="handleLoginFormSubmit(event)" class="space-y-3">
+        <div>
+          <label for="usernameInput" class="block text-xs font-semibold text-slate-300 mb-1.5">Nombre de usuario</label>
+          <input
+            type="text"
+            id="usernameInput"
+            value="DavidMesa"
+            required
+            placeholder="Escribe tu usuario (ej. DavidMesa)"
+            class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-sm font-semibold text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400"
+          />
+        </div>
+        <button type="submit" class="w-full min-h-[44px] py-2.5 rounded-xl bg-white hover:bg-slate-200 text-slate-950 font-bold text-sm transition-colors cursor-pointer">
+          Entrar a mi panel de SoundBoards
+        </button>
+      </form>
+
+      <!-- Lista de otros usuarios guardados en este navegador si existen -->
+      <div id="savedUsersChipsSection" class="hidden pt-3 border-t border-slate-800 space-y-2">
+        <p class="text-[11px] font-semibold text-slate-400">Usuarios registrados en este equipo:</p>
+        <div id="savedUsersChipsList" class="flex flex-wrap gap-1.5"></div>
+      </div>
     </div>
   </div>
 
-  <div class="toast" id="toast"></div>
-
-  <dialog id="soundModal">
-    <form method="dialog" id="soundForm">
-      <div class="modal-title" id="soundModalTitle">Añadir / Editar Sonido</div>
-      <input type="hidden" id="editPadId" />
-
-      <div class="form-group">
-        <label>Nombre del botón</label>
-        <input type="text" id="padNameInput" placeholder="Ej. Sonido fábrica escena 1" required />
-      </div>
-
-      <div class="form-row">
-        <div class="form-group">
-          <label>Categoría / Escena</label>
-          <input type="text" id="padBoardInput" list="boardsDatalist" value="Escena 1" />
-          <datalist id="boardsDatalist">
-            <option value="Escena 1"></option>
-            <option value="Escenas 2 y 3"></option>
-            <option value="Escena 4"></option>
-            <option value="Escena 5"></option>
-            <option value="Música"></option>
-          </datalist>
-        </div>
-
-        <div class="form-group">
-          <label>Color del borde</label>
-          <input type="color" id="padColorInput" value="#3b82f6" style="height:40px;padding:3px;" />
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label>Subir archivo de audio (MP3 / WAV / OGG)</label>
-        <input type="file" id="padFileInput" accept="audio/*" />
-      </div>
-
-      <div class="form-group">
-        <label>O ruta / enlace directo al archivo</label>
-        <input type="text" id="padUrlInput" placeholder="./audios/1. Sonido fábrica escena 1.mp3" />
-      </div>
-
-      <div class="form-row">
-        <div class="form-group">
-          <label>Volumen inicial (<span id="volLabel">100%</span>)</label>
-          <input type="range" id="padVolInput" min="0.1" max="1" step="0.05" value="1" />
-        </div>
-
-        <div class="form-group" style="justify-content:center;">
-          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:16px;">
-            <input type="checkbox" id="padLoopInput" /> Reproducir en bucle (Loop)
-          </label>
-        </div>
-      </div>
-
-      <div class="modal-footer">
-        <button type="button" class="btn" id="btnCancelSound">Cancelar</button>
-        <button type="submit" class="btn btn-primary">Guardar Pad</button>
-      </div>
-    </form>
-  </dialog>
-
-  <dialog id="cloudModal">
-    <form method="dialog" id="cloudForm">
-      <div class="modal-title">☁️ Sincronización Firebase (Auth + Firestore)</div>
-      <p style="font-size:0.83rem;color:var(--text-muted);margin-bottom:12px;line-height:1.45;">
-        Pega aquí tu objeto <code>firebaseConfig</code> (con <b>Authentication Anónima</b> y <b>Firestore</b> activados en Firebase Console). Los efectos ligeros (&lt; 720 KB) se sincronizan automáticamente entre tu PC y tu móvil.
+  <!-- Modal de confirmación para eliminar una SoundBoard -->
+  <div id="deleteBoardModal" onclick="closeDeleteBoardModal()" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="w-full max-w-sm rounded-3xl bg-[#151923] border border-slate-700 p-6 shadow-2xl space-y-4">
+      <div class="text-2xl">🗑️</div>
+      <h3 class="text-base font-bold text-white">¿Eliminar esta SoundBoard?</h3>
+      <p id="deleteBoardModalDesc" class="text-xs text-slate-400 leading-relaxed">
+        Se borrarán esta SoundBoard y sus audios guardados en la base de datos local.
       </p>
-      <div class="form-group">
-        <label>firebaseConfig (JSON o bloque JS)</label>
-        <textarea id="firebaseConfigInput" rows="7" placeholder='{
-  "apiKey": "...",
-  "authDomain": "...",
-  "projectId": "...",
-  "appId": "..."
-}'></textarea>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button type="button" onclick="closeDeleteBoardModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold cursor-pointer">
+          Cancelar
+        </button>
+        <button type="button" id="confirmDeleteBoardBtn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold cursor-pointer">
+          Sí, eliminar
+        </button>
       </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-danger" id="btnDisconnectCloud">Desconectar</button>
-        <button type="button" class="btn" id="btnCancelCloud">Cerrar</button>
-        <button type="submit" class="btn btn-primary">Conectar y Sincronizar</button>
-      </div>
-    </form>
-  </dialog>
+    </div>
+  </div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-    import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+  <!-- Notificación discreta en la esquina inferior (sin popups ni alertas) -->
+  <div id="toastBar" class="fixed bottom-5 right-5 z-40 px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-100 text-xs font-medium shadow-xl opacity-0 pointer-events-none transition-opacity duration-200">
+    Mensaje
+  </div>
 
-    const DEFAULT_SOUNDS = [
-      {
-        id: "default-pad-1",
-        name: "1. Sonido fábrica escena 1",
-        board: "Escena 1",
-        url: "./audios/1. Sonido fábrica escena 1.mp3",
-        color: "#f97316",
-        volume: 1.0,
-        loop: false,
-        order: 1
-      },
-      {
-        id: "default-pad-2",
-        name: "2. Sonido desierto escena 1",
-        board: "Escena 1",
-        url: "./audios/2. Sonido desierto escena 1.mp3",
-        color: "#eab308",
-        volume: 0.9,
-        loop: true,
-        order: 2
-      },
-      {
-        id: "default-pad-3",
-        name: "3. Esc 2 y 3 - Todo es posible en Navidad",
-        board: "Escenas 2 y 3",
-        url: "./audios/3. Esc 2 y 3 - Todo es posible en Navidad.mp3",
-        color: "#16a34a",
-        volume: 0.9,
-        loop: false,
-        order: 3
-      },
-      {
-        id: "default-pad-4",
-        name: "4. Sonido estrellas esc 4",
-        board: "Escena 4",
-        url: "./audios/4. Sonido estrellas esc 4.mp3",
-        color: "#38bdf8",
-        volume: 1.0,
-        loop: false,
-        order: 4
-      },
-      {
-        id: "default-pad-5",
-        name: "5. Escena 4 canción fondo - Last Christmas",
-        board: "Escena 4",
-        url: "./audios/5. Escena 4 canción fondo - Last Christmas.mp3",
-        color: "#ef4444",
-        volume: 0.85,
-        loop: false,
-        order: 5
-      },
-      {
-        id: "default-pad-6",
-        name: "6. Escena 5 canción fondo",
-        board: "Escena 5",
-        url: "./audios/6. Escena 5 canción fondo.mp3",
-        color: "#a855f7",
-        volume: 0.85,
-        loop: false,
-        order: 6
-      },
-      {
-        id: "default-pad-7",
-        name: "7. Rockin' Around The Christmas Tree",
-        board: "Música",
-        url: "./audios/7. Brenda Lee - Rockin' Around The Christmas Tree (Official Music Video).mp3",
-        color: "#ec4899",
-        volume: 0.9,
-        loop: false,
-        order: 7
-      }
+  <!-- ===================================================================== -->
+  <!-- 3. BASE DE DATOS INDEXEDDB, SESIÓN DE USUARIO Y LÓGICA DE AUDIO       -->
+  <!-- ===================================================================== -->
+  <script>
+    // -------------------------------------------------------------------------
+    // PALETA DE COLORES PARA DISTINGUIR PADS VISUALMENTE
+    // -------------------------------------------------------------------------
+    const PAD_ACCENTS = [
+      { border: 'border-emerald-500/40', hex: '#10B981', badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' },
+      { border: 'border-sky-500/40', hex: '#38BDF8', badge: 'bg-sky-500/15 text-sky-300 border-sky-500/30' },
+      { border: 'border-amber-500/40', hex: '#F59E0B', badge: 'bg-amber-500/15 text-amber-300 border-amber-500/30' },
+      { border: 'border-violet-500/40', hex: '#A78BFA', badge: 'bg-violet-500/15 text-violet-300 border-violet-500/30' },
+      { border: 'border-rose-500/40', hex: '#FB7185', badge: 'bg-rose-500/15 text-rose-300 border-rose-500/30' },
+      { border: 'border-cyan-500/40', hex: '#22D3EE', badge: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30' }
     ];
 
-    const DB_NAME = "PepeSoundboardDB";
+    // -------------------------------------------------------------------------
+    // CAPA DE BASE DE DATOS PERSISTENTE (IndexedDB para Blobs MP3 + Metadatos)
+    // -------------------------------------------------------------------------
+    const DB_NAME = 'PepeSoundboardDB_v1';
     const DB_VERSION = 1;
-    const STORE_NAME = "pads";
-
-    const boardState = {
-      user: localStorage.getItem("pepe_user") || "DavidMesa",
-      activeBoard: "all",
-      search: "",
-      pads: [],
-      activeAudios: new Map(),
-      currentMainPadId: null,
-      firebase: {
-        app: null,
-        auth: null,
-        db: null,
-        uid: null,
-        unsubscribe: null
-      }
-    };
-
-    function showToast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.classList.add("show");
-      clearTimeout(el._timer);
-      el._timer = setTimeout(() => el.classList.remove("show"), 3200);
-    }
+    let dbInstance = null;
 
     function openPepeDatabase() {
+      if (dbInstance) return Promise.resolve(dbInstance);
       return new Promise((resolve, reject) => {
-        const req = indexedDB.open(DB_NAME, DB_VERSION);
-        req.onupgradeneeded = (e) => {
-          const db = e.target.result;
-          if (!db.objectStoreNames.contains(STORE_NAME)) {
-            db.createObjectStore(STORE_NAME, { keyPath: "id" });
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+
+        request.onupgradeneeded = (event) => {
+          const db = event.target.result;
+          if (!db.objectStoreNames.contains('users')) {
+            db.createObjectStore('users', { keyPath: 'username' });
+          }
+          if (!db.objectStoreNames.contains('soundboards')) {
+            const sbStore = db.createObjectStore('soundboards', { keyPath: 'id' });
+            sbStore.createIndex('username', 'username', { unique: false });
+          }
+          if (!db.objectStoreNames.contains('tracks')) {
+            const trStore = db.createObjectStore('tracks', { keyPath: 'id' });
+            trStore.createIndex('soundboardId', 'soundboardId', { unique: false });
           }
         };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
+
+        request.onsuccess = (event) => {
+          dbInstance = event.target.result;
+          resolve(dbInstance);
+        };
+
+        request.onerror = (event) => {
+          reject(event.target.error);
+        };
       });
     }
 
-    async function getAllPadsFromLocalDB() {
+    async function dbGetAll(storeName) {
       const db = await openPepeDatabase();
       return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, "readonly");
-        const store = tx.objectStore(STORE_NAME);
+        const tx = db.transaction(storeName, 'readonly');
+        const store = tx.objectStore(storeName);
         const req = store.getAll();
         req.onsuccess = () => resolve(req.result || []);
         req.onerror = () => reject(req.error);
       });
     }
 
-    async function savePadToLocalDB(pad) {
+    async function dbGetByIndex(storeName, indexName, key) {
       const db = await openPepeDatabase();
       return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, "readwrite");
-        tx.objectStore(STORE_NAME).put(pad);
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error);
+        const tx = db.transaction(storeName, 'readonly');
+        const store = tx.objectStore(storeName);
+        const index = store.index(indexName);
+        const req = index.getAll(key);
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
       });
     }
 
-    async function deletePadFromLocalDB(padId) {
+    async function dbGet(storeName, key) {
       const db = await openPepeDatabase();
       return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, "readwrite");
-        tx.objectStore(STORE_NAME).delete(padId);
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error);
+        const tx = db.transaction(storeName, 'readonly');
+        const store = tx.objectStore(storeName);
+        const req = store.get(key);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
       });
     }
 
-    async function seedDefaultSounds(force = false) {
-      const existing = await getAllPadsFromLocalDB();
-      if (!force && existing.length > 0) {
-        return existing;
-      }
-      for (const item of DEFAULT_SOUNDS) {
-        const padObj = { ...item, updatedAt: Date.now() };
-        await savePadToLocalDB(padObj);
-        await syncPadToFirestore(padObj);
-      }
-      return await getAllPadsFromLocalDB();
+    async function dbPut(storeName, value) {
+      const db = await openPepeDatabase();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readwrite');
+        const store = tx.objectStore(storeName);
+        const req = store.put(value);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
     }
 
-    function parseFirebaseConfig(raw) {
-      const cleaned = raw
-        .replace(/const\s+firebaseConfig\s*=\s*/i, "")
-        .replace(/;+\s*$/, "")
-        .trim();
-      try {
-        return JSON.parse(cleaned);
-      } catch {
-        const jsonLike = cleaned
-          .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
-          .replace(/'/g, '"');
-        return JSON.parse(jsonLike);
-      }
+    async function dbDelete(storeName, key) {
+      const db = await openPepeDatabase();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readwrite');
+        const store = tx.objectStore(storeName);
+        const req = store.delete(key);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
     }
 
-    async function initCloudSync(configObj) {
-      if (!configObj || !configObj.apiKey || !configObj.projectId) return;
-      try {
-        const app = initializeApp(configObj, "pepe-cloud-" + Date.now());
-        const auth = getAuth(app);
-        const db = getFirestore(app);
-        boardState.firebase.app = app;
-        boardState.firebase.auth = auth;
-        boardState.firebase.db = db;
-
-        await signInAnonymously(auth);
-
-        onAuthStateChanged(auth, (user) => {
-          if (!user) return;
-          boardState.firebase.uid = user.uid;
-          const btnCloud = document.getElementById("btnCloudConfig");
-          btnCloud.textContent = "☁️ Nube: Conectada";
-          btnCloud.classList.add("btn-cloud-ok");
-
-          const appId = configObj.appId ? configObj.appId.replace(/[^a-zA-Z0-9_-]/g, "_") : "pepe-soundboard";
-          const colRef = collection(db, "artifacts", appId, "public", "data", `pads_${boardState.user}`);
-
-          if (boardState.firebase.unsubscribe) boardState.firebase.unsubscribe();
-          boardState.firebase.unsubscribe = onSnapshot(colRef, async (snapshot) => {
-            let changed = false;
-            for (const change of snapshot.docChanges()) {
-              const data = change.doc.data();
-              if (change.type === "removed") {
-                await deletePadFromLocalDB(change.doc.id);
-                changed = true;
-              } else {
-                const localMatch = boardState.pads.find(p => p.id === data.id);
-                if (!localMatch || (data.updatedAt || 0) > (localMatch.updatedAt || 0)) {
-                  await savePadToLocalDB(data);
-                  changed = true;
-                }
-              }
-            }
-            if (changed) {
-              boardState.pads = await getAllPadsFromLocalDB();
-              renderPads();
-            }
-          });
+    // Sembrar usuario preconfigurado DavidMesa y su SoundBoard inicial si no existen
+    async function ensureDavidMesaSeeded() {
+      const existingUser = await dbGet('users', 'DavidMesa');
+      if (!existingUser) {
+        await dbPut('users', {
+          username: 'DavidMesa',
+          createdAt: Date.now()
         });
+      }
+
+      const davidBoards = await dbGetByIndex('soundboards', 'username', 'DavidMesa');
+      if (davidBoards.length === 0) {
+        const defaultBoardId = 'sb-davidmesa-principal';
+        await dbPut('soundboards', {
+          id: defaultBoardId,
+          username: 'DavidMesa',
+          name: 'Principal — DavidMesa',
+          createdAt: Date.now(),
+          updatedAt: Date.now()
+        });
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // ESTADO GLOBAL DE LA MESA DE SONIDO Y SESIÓN DE USUARIO
+    // -------------------------------------------------------------------------
+    const boardState = {
+      currentUser: localStorage.getItem('pepe_sb_active_user') || null,
+      activeBoardId: localStorage.getItem('pepe_sb_active_board_id') || null,
+      activeBoardMeta: null,
+      userBoards: [],
+      currentView: 'workspace', // 'boards' | 'workspace'
+      pads: [],                 // Lista ordenada de objetos pad activos en memoria
+      channelMode: 'single',    // 'single' (Uno a la vez) | 'mix' (Mezcla simultánea)
+      retriggerMode: 'restart', // 'restart' (Disparo rápido / Reiniciar) | 'pause' (Play / Pausa)
+      masterVolume: 1.0,
+      isMuted: false,
+      lastTriggeredPadId: null,
+      draggedPadId: null,
+      rafId: null,
+      saveDebounceTimer: null
+    };
+
+    // Inicialización al cargar la página: conectar IndexedDB y restaurar sesión/archivos
+    window.addEventListener('DOMContentLoaded', async () => {
+      try {
+        await openPepeDatabase();
+        await ensureDavidMesaSeeded();
+        await refreshSavedUsersListUI();
+
+        if (boardState.currentUser) {
+          await restoreUserSession(boardState.currentUser);
+        } else {
+          updateAuthHeaderUI();
+          switchViewMode('workspace');
+        }
       } catch (err) {
-        console.error(err);
-        showToast("⚠️ Error conectando con Firebase: " + err.message);
+        console.error('Error iniciando base de datos local:', err);
+        updateAuthHeaderUI();
       }
-    }
-
-    async function syncPadToFirestore(pad) {
-      const { db, uid } = boardState.firebase;
-      const rawCfg = localStorage.getItem("pepe_firebase_config");
-      if (!db || !uid || !rawCfg) return;
-
-      try {
-        const cfg = JSON.parse(rawCfg);
-        const appId = cfg.appId ? cfg.appId.replace(/[^a-zA-Z0-9_-]/g, "_") : "pepe-soundboard";
-        const docRef = doc(db, "artifacts", appId, "public", "data", `pads_${boardState.user}`, pad.id);
-
-        const payload = { ...pad };
-        if (payload.audioBase64 && payload.audioBase64.length > 740000) {
-          delete payload.audioBase64;
-          showToast("ℹ️ Audio largo guardado en local (supera 720 KB para Firestore).");
-        }
-        await setDoc(docRef, payload, { merge: true });
-      } catch (e) {
-        console.warn("No se pudo subir el pad a Firestore:", e);
-      }
-    }
-
-    async function deletePadFromFirestore(padId) {
-      const { db, uid } = boardState.firebase;
-      const rawCfg = localStorage.getItem("pepe_firebase_config");
-      if (!db || !uid || !rawCfg) return;
-      try {
-        const cfg = JSON.parse(rawCfg);
-        const appId = cfg.appId ? cfg.appId.replace(/[^a-zA-Z0-9_-]/g, "_") : "pepe-soundboard";
-        await deleteDoc(doc(db, "artifacts", appId, "public", "data", `pads_${boardState.user}`, padId));
-      } catch (e) {
-        console.warn("Error borrando en Firestore:", e);
-      }
-    }
-
-    function formatTime(sec) {
-      if (!isFinite(sec) || sec < 0) return "0:00";
-      const m = Math.floor(sec / 60);
-      const s = Math.floor(sec % 60);
-      return `${m}:${s < 10 ? "0" : ""}${s}`;
-    }
-
-    function stopAllSounds() {
-      boardState.activeAudios.forEach((audio, id) => {
-        audio.pause();
-        audio.currentTime = 0;
-        const card = document.querySelector(`.pad-card[data-id="${id}"]`);
-        if (card) {
-          card.classList.remove("playing");
-          const bar = card.querySelector(".pad-progress-bar");
-          if (bar) bar.style.width = "0%";
-        }
-      });
-      boardState.activeAudios.clear();
-      boardState.currentMainPadId = null;
-      document.getElementById("nowDot").classList.remove("active");
-      document.getElementById("nowTitle").textContent = "Listo para disparar";
-      document.getElementById("nowSub").textContent = "Pulsa un pad o teclas 1–9";
-      document.getElementById("seekSlider").value = 0;
-      document.getElementById("timeCurrent").textContent = "0:00";
-      document.getElementById("timeTotal").textContent = "0:00";
-    }
-
-    function togglePlayPad(pad) {
-      if (boardState.activeAudios.has(pad.id)) {
-        const existing = boardState.activeAudios.get(pad.id);
-        existing.pause();
-        existing.currentTime = 0;
-        boardState.activeAudios.delete(pad.id);
-        renderPads();
-        if (boardState.currentMainPadId === pad.id) {
-          document.getElementById("nowDot").classList.remove("active");
-        }
-        return;
-      }
-
-      const src = pad.audioBase64 || pad.url;
-      if (!src) {
-        showToast("⚠️ Este pad no tiene archivo de audio asignado.");
-        return;
-      }
-
-      const audio = new Audio(src);
-      const masterVol = parseFloat(document.getElementById("masterVolume").value || "1");
-      audio.volume = Math.min(1, Math.max(0, (pad.volume ?? 1) * masterVol));
-      audio.loop = !!pad.loop;
-
-      boardState.activeAudios.set(pad.id, audio);
-      boardState.currentMainPadId = pad.id;
-
-      document.getElementById("nowDot").classList.add("active");
-      document.getElementById("nowTitle").textContent = pad.name;
-      document.getElementById("nowSub").textContent = `${pad.board || "General"} ${pad.loop ? "• Bucle activo" : ""}`;
-
-      audio.addEventListener("timeupdate", () => {
-        const card = document.querySelector(`.pad-card[data-id="${pad.id}"]`);
-        if (card && audio.duration) {
-          const pct = (audio.currentTime / audio.duration) * 100;
-          const bar = card.querySelector(".pad-progress-bar");
-          if (bar) bar.style.width = `${pct}%`;
-        }
-        if (boardState.currentMainPadId === pad.id && audio.duration) {
-          document.getElementById("seekSlider").value = (audio.currentTime / audio.duration) * 100;
-          document.getElementById("timeCurrent").textContent = formatTime(audio.currentTime);
-          document.getElementById("timeTotal").textContent = formatTime(audio.duration);
-        }
-      });
-
-      audio.addEventListener("ended", () => {
-        if (!audio.loop) {
-          boardState.activeAudios.delete(pad.id);
-          renderPads();
-          if (boardState.currentMainPadId === pad.id) {
-            document.getElementById("nowDot").classList.remove("active");
-          }
-        }
-      });
-
-      audio.play().catch((err) => {
-        boardState.activeAudios.delete(pad.id);
-        renderPads();
-        showToast(`⚠️ No se pudo cargar "${pad.url}". Comprueba que el MP3 esté en la carpeta audios/`);
-        console.error(err);
-      });
-
-      renderPads();
-    }
-
-    function renderPads() {
-      const grid = document.getElementById("padsGrid");
-      const term = boardState.search.trim().toLowerCase();
-
-      const filtered = boardState.pads
-        .slice()
-        .sort((a, b) => (a.order ?? 999) - (b.order ?? 999))
-        .filter((p) => {
-          const matchBoard = boardState.activeBoard === "all" || (p.board || "General") === boardState.activeBoard;
-          const matchSearch = !term || p.name.toLowerCase().includes(term) || (p.board || "").toLowerCase().includes(term);
-          return matchBoard && matchSearch;
-        });
-
-      grid.innerHTML = "";
-
-      filtered.forEach((pad, idx) => {
-        const isPlaying = boardState.activeAudios.has(pad.id);
-        const card = document.createElement("div");
-        card.className = `pad-card ${isPlaying ? "playing" : ""}`;
-        card.dataset.id = pad.id;
-        card.style.borderColor = isPlaying ? "#60a5fa" : (pad.color || "var(--border)");
-
-        card.innerHTML = `
-          <div class="pad-top">
-            <span class="pad-key">${idx < 9 ? `Tecla ${idx + 1}` : pad.board || "Pad"}</span>
-            <div class="pad-actions">
-              <button class="icon-btn btn-edit" title="Editar">✏️</button>
-              <button class="icon-btn btn-del" title="Eliminar">🗑️</button>
-            </div>
-          </div>
-          <div class="pad-title">${pad.name}</div>
-          <div class="pad-meta">
-            <span>${pad.board || "General"}</span>
-            <span>${pad.loop ? "🔁 Loop" : "▶️ 1x"} • ${Math.round((pad.volume ?? 1) * 100)}%</span>
-          </div>
-          <div class="pad-progress-bar" style="background:${pad.color || "var(--accent)"}"></div>
-        `;
-
-        card.addEventListener("click", (e) => {
-          if (e.target.closest(".btn-edit") || e.target.closest(".btn-del")) return;
-          togglePlayPad(pad);
-        });
-
-        card.querySelector(".btn-edit").addEventListener("click", () => openEditModal(pad));
-        card.querySelector(".btn-del").addEventListener("click", async () => {
-          if (boardState.activeAudios.has(pad.id)) {
-            boardState.activeAudios.get(pad.id).pause();
-            boardState.activeAudios.delete(pad.id);
-          }
-          await deletePadFromLocalDB(pad.id);
-          await deletePadFromFirestore(pad.id);
-          boardState.pads = await getAllPadsFromLocalDB();
-          renderPads();
-          showToast("🗑️ Pad eliminado");
-        });
-
-        grid.appendChild(card);
-      });
-    }
-
-    const soundModal = document.getElementById("soundModal");
-    const cloudModal = document.getElementById("cloudModal");
-
-    function openEditModal(pad = null) {
-      document.getElementById("soundModalTitle").textContent = pad ? "Editar Pad de Sonido" : "Añadir Nuevo Sonido";
-      document.getElementById("editPadId").value = pad ? pad.id : "";
-      document.getElementById("padNameInput").value = pad ? pad.name : "";
-      document.getElementById("padBoardInput").value = pad ? (pad.board || "Escena 1") : "Escena 1";
-      document.getElementById("padColorInput").value = pad ? (pad.color || "#3b82f6") : "#3b82f6";
-      document.getElementById("padUrlInput").value = pad ? (pad.url || "") : "";
-      document.getElementById("padFileInput").value = "";
-      const vol = pad ? (pad.volume ?? 1) : 1;
-      document.getElementById("padVolInput").value = vol;
-      document.getElementById("volLabel").textContent = `${Math.round(vol * 100)}%`;
-      document.getElementById("padLoopInput").checked = pad ? !!pad.loop : false;
-      soundModal.showModal();
-    }
-
-    document.getElementById("padVolInput").addEventListener("input", (e) => {
-      document.getElementById("volLabel").textContent = `${Math.round(e.target.value * 100)}%`;
     });
 
-    document.getElementById("btnAddSound").addEventListener("click", () => openEditModal(null));
-    document.getElementById("btnCancelSound").addEventListener("click", () => soundModal.close());
+    // Cerrar desplegable de usuario al hacer clic fuera
+    document.addEventListener('click', (e) => {
+      const wrapper = document.getElementById('userAccountMenuWrapper');
+      if (wrapper && !wrapper.contains(e.target)) {
+        closeUserDropdown();
+      }
+    });
 
-    document.getElementById("soundForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const id = document.getElementById("editPadId").value || `pad-${Date.now()}`;
-      const existing = boardState.pads.find((p) => p.id === id);
-      const fileInput = document.getElementById("padFileInput");
-      let audioBase64 = existing ? existing.audioBase64 : null;
+    // -------------------------------------------------------------------------
+    // GESTIÓN DE ACCESO DE USUARIO (ACCEDER -> DAVIDMESA) Y VISTAS
+    // -------------------------------------------------------------------------
+    function openLoginModal() {
+      refreshSavedUsersListUI();
+      const input = document.getElementById('usernameInput');
+      input.value = boardState.currentUser || 'DavidMesa';
+      document.getElementById('loginModalBackdrop').classList.remove('hidden');
+      setTimeout(() => {
+        input.focus();
+        input.select();
+      }, 50);
+    }
 
-      if (fileInput.files && fileInput.files[0]) {
-        const file = fileInput.files[0];
-        audioBase64 = await new Promise((resolve) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(reader.result);
-          reader.readAsDataURL(file);
+    function closeLoginModal() {
+      document.getElementById('loginModalBackdrop').classList.add('hidden');
+    }
+
+    function handleLoginFormSubmit(event) {
+      event.preventDefault();
+      const rawName = document.getElementById('usernameInput').value.trim();
+      if (!rawName) return;
+      loginWithUsername(rawName);
+    }
+
+    async function loginWithUsername(username) {
+      const cleanUser = username.trim();
+      if (!cleanUser) return;
+
+      closeLoginModal();
+      stopAllSounds();
+
+      // Registrar usuario si es nuevo
+      const existing = await dbGet('users', cleanUser);
+      if (!existing) {
+        await dbPut('users', {
+          username: cleanUser,
+          createdAt: Date.now()
+        });
+        // Crear su primera SoundBoard vacía automáticamente
+        await dbPut('soundboards', {
+          id: 'sb-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          username: cleanUser,
+          name: `Principal — ${cleanUser}`,
+          createdAt: Date.now(),
+          updatedAt: Date.now()
         });
       }
 
-      const padObj = {
-        id,
-        name: document.getElementById("padNameInput").value.trim(),
-        board: document.getElementById("padBoardInput").value.trim() || "General",
-        color: document.getElementById("padColorInput").value,
-        url: document.getElementById("padUrlInput").value.trim(),
-        audioBase64,
-        volume: parseFloat(document.getElementById("padVolInput").value),
-        loop: document.getElementById("padLoopInput").checked,
-        order: existing ? existing.order : boardState.pads.length + 1,
+      boardState.currentUser = cleanUser;
+      localStorage.setItem('pepe_sb_active_user', cleanUser);
+      localStorage.removeItem('pepe_sb_active_board_id');
+      boardState.activeBoardId = null;
+      boardState.activeBoardMeta = null;
+
+      await refreshSavedUsersListUI();
+      updateAuthHeaderUI();
+      await openBoardsMenuView();
+      showToast(`Bienvenido, @${cleanUser}`);
+    }
+
+    async function restoreUserSession(username) {
+      const userObj = await dbGet('users', username);
+      if (!userObj) {
+        boardState.currentUser = null;
+        localStorage.removeItem('pepe_sb_active_user');
+        updateAuthHeaderUI();
+        return;
+      }
+
+      boardState.currentUser = username;
+      updateAuthHeaderUI();
+
+      const boards = await dbGetByIndex('soundboards', 'username', username);
+      boardState.userBoards = boards.sort((a, b) => (b.updatedAt || b.createdAt) - (a.updatedAt || a.createdAt));
+
+      const savedBoardId = localStorage.getItem('pepe_sb_active_board_id');
+      const targetBoard = boards.find(b => b.id === savedBoardId) || boards[0];
+
+      if (targetBoard) {
+        await openSoundBoardById(targetBoard.id, false);
+      } else {
+        await openBoardsMenuView();
+      }
+    }
+
+    function logoutUser() {
+      stopAllSounds();
+      releaseCurrentPadsMemory();
+      boardState.currentUser = null;
+      boardState.activeBoardId = null;
+      boardState.activeBoardMeta = null;
+      boardState.userBoards = [];
+      localStorage.removeItem('pepe_sb_active_user');
+      localStorage.removeItem('pepe_sb_active_board_id');
+
+      updateAuthHeaderUI();
+      switchViewMode('workspace');
+      renderPadsGrid();
+      showToast('Sesión cerrada');
+    }
+
+    function updateAuthHeaderUI() {
+      const loginBtn = document.getElementById('loginHeaderBtn');
+      const accountWrapper = document.getElementById('userAccountMenuWrapper');
+      const guestNotice = document.getElementById('guestPersistenceNotice');
+      const activeBoardMetaBar = document.getElementById('activeBoardMetaBar');
+      const autoSaveBadge = document.getElementById('autoSaveBadge');
+
+      if (boardState.currentUser) {
+        loginBtn.classList.add('hidden');
+        accountWrapper.classList.remove('hidden');
+        guestNotice.classList.add('hidden');
+
+        const initials = boardState.currentUser.slice(0, 2).toUpperCase();
+        document.getElementById('userAvatarInitials').textContent = initials;
+        document.getElementById('activeUsernameLabel').textContent = `@${boardState.currentUser}`;
+        document.getElementById('dropdownUsernameFull').textContent = boardState.currentUser;
+        document.getElementById('dashboardUserHeading').textContent = boardState.currentUser;
+
+        if (boardState.activeBoardMeta) {
+          activeBoardMetaBar.classList.remove('hidden');
+          activeBoardMetaBar.classList.add('flex');
+          autoSaveBadge.classList.remove('hidden');
+          autoSaveBadge.classList.add('inline-flex');
+        }
+      } else {
+        loginBtn.classList.remove('hidden');
+        accountWrapper.classList.add('hidden');
+        guestNotice.classList.remove('hidden');
+        activeBoardMetaBar.classList.add('hidden');
+        activeBoardMetaBar.classList.remove('flex');
+        autoSaveBadge.classList.add('hidden');
+        autoSaveBadge.classList.remove('inline-flex');
+        document.getElementById('activeBoardTitleHeader').textContent = 'Modo temporal (sin guardar)';
+      }
+    }
+
+    function toggleUserDropdown(event) {
+      event.stopPropagation();
+      const menu = document.getElementById('userDropdownMenu');
+      menu.classList.toggle('hidden');
+    }
+
+    function closeUserDropdown() {
+      const menu = document.getElementById('userDropdownMenu');
+      if (menu) menu.classList.add('hidden');
+    }
+
+    async function refreshSavedUsersListUI() {
+      const users = await dbGetAll('users');
+      const section = document.getElementById('savedUsersChipsSection');
+      const list = document.getElementById('savedUsersChipsList');
+      if (!users || users.length === 0) {
+        section.classList.add('hidden');
+        return;
+      }
+      section.classList.remove('hidden');
+      list.innerHTML = users.map(u => `
+        <button type="button" onclick="loginWithUsername('${escapeHtml(u.username)}')" class="px-3 py-1 rounded-xl bg-slate-800 hover:bg-emerald-500/20 hover:text-emerald-300 border border-slate-700 text-xs font-semibold text-slate-200 transition-colors cursor-pointer">
+          @${escapeHtml(u.username)}
+        </button>
+      `).join('');
+    }
+
+    // -------------------------------------------------------------------------
+    // MENÚ DE SOUNDBOARDS DEL USUARIO (CREAR, ABRIR, RENOMBRAR, ELIMINAR)
+    // -------------------------------------------------------------------------
+    function switchViewMode(viewName) {
+      boardState.currentView = viewName;
+      const boardsView = document.getElementById('boardsDashboardView');
+      const workspaceView = document.getElementById('soundboardWorkspaceView');
+      const backBtn = document.getElementById('backToBoardsBtn');
+      const headerImportBtn = document.getElementById('headerImportBtn');
+      const headerTransport = document.getElementById('headerTransportControls');
+      const headerVolBox = document.getElementById('headerMasterVolumeBox');
+      const secondaryRow = document.getElementById('headerSecondaryControlsRow');
+      const padCountBadge = document.getElementById('padCountBadge');
+
+      if (viewName === 'boards') {
+        boardsView.classList.remove('hidden');
+        boardsView.classList.add('flex');
+        workspaceView.classList.add('hidden');
+
+        backBtn.classList.add('hidden');
+        backBtn.classList.remove('flex');
+        headerImportBtn.classList.add('hidden');
+        headerTransport.classList.add('hidden');
+        headerVolBox.classList.add('hidden');
+        secondaryRow.classList.add('hidden');
+        padCountBadge.textContent = `${boardState.userBoards.length} boards`;
+        document.getElementById('activeBoardTitleHeader').textContent = `Menú de SoundBoards · @${boardState.currentUser}`;
+      } else {
+        boardsView.classList.add('hidden');
+        boardsView.classList.remove('flex');
+        workspaceView.classList.remove('hidden');
+
+        if (boardState.currentUser) {
+          backBtn.classList.remove('hidden');
+          backBtn.classList.add('flex');
+        } else {
+          backBtn.classList.add('hidden');
+          backBtn.classList.remove('flex');
+        }
+        headerImportBtn.classList.remove('hidden');
+        headerTransport.classList.remove('hidden');
+        headerVolBox.classList.remove('hidden');
+        secondaryRow.classList.remove('hidden');
+      }
+    }
+
+    async function openBoardsMenuView() {
+      if (!boardState.currentUser) {
+        openLoginModal();
+        return;
+      }
+      stopAllSounds();
+      const boards = await dbGetByIndex('soundboards', 'username', boardState.currentUser);
+      boardState.userBoards = boards.sort((a, b) => (b.updatedAt || b.createdAt) - (a.updatedAt || a.createdAt));
+      switchViewMode('boards');
+      await renderUserBoardsCards();
+    }
+
+    async function renderUserBoardsCards() {
+      const grid = document.getElementById('userBoardsGrid');
+      const boards = boardState.userBoards;
+
+      if (boards.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full text-center py-12 px-4 rounded-3xl border border-slate-800 bg-[#13161E]">
+            <p class="text-sm text-slate-400">Aún no tienes ninguna SoundBoard creada. Pulsa <strong>+ Nueva SoundBoard</strong> para empezar.</p>
+          </div>
+        `;
+        return;
+      }
+
+      // Obtener conteo de pistas y duración total de cada SoundBoard desde IndexedDB
+      const enrichedBoards = await Promise.all(boards.map(async (b) => {
+        const tracks = await dbGetByIndex('tracks', 'soundboardId', b.id);
+        const totalDuration = tracks.reduce((acc, t) => acc + (t.duration || 0), 0);
+        return {
+          ...b,
+          trackCount: tracks.length,
+          totalDuration
+        };
+      }));
+
+      grid.innerHTML = enrichedBoards.map(board => {
+        const isCurrent = board.id === boardState.activeBoardId;
+        const dateFormatted = new Date(board.updatedAt || board.createdAt).toLocaleDateString('es-ES', {
+          day: '2-digit',
+          month: 'short',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+
+        return `
+          <div class="group rounded-3xl bg-[#181C26] hover:bg-[#1D222E] border ${isCurrent ? 'border-emerald-500/50' : 'border-slate-800'} p-5 flex flex-col justify-between gap-4 shadow-lg transition-all">
+            <div class="space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500/20 to-sky-500/20 border border-emerald-500/30 flex items-center justify-center text-xl">
+                  🎛️
+                </div>
+                <div class="flex items-center gap-1">
+                  <button type="button" onclick="promptInlineBoardCardRename('${board.id}', event)" title="Renombrar SoundBoard" class="w-8 h-8 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-emerald-300 flex items-center justify-center text-xs transition-colors cursor-pointer">
+                    ✏️
+                  </button>
+                  <button type="button" onclick="requestDeleteBoard('${board.id}', '${escapeHtml(board.name)}', event)" title="Eliminar SoundBoard" class="w-8 h-8 rounded-xl bg-slate-800/80 hover:bg-rose-500/20 text-slate-300 hover:text-rose-400 flex items-center justify-center text-xs transition-colors cursor-pointer">
+                    🗑️
+                  </button>
+                </div>
+              </div>
+
+              <div id="board-card-title-${board.id}">
+                <h3 class="text-base sm:text-lg font-extrabold text-white leading-snug break-words">
+                  ${escapeHtml(board.name)}
+                </h3>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 text-xs text-slate-400 pt-1">
+                <span class="px-2.5 py-0.5 rounded-lg bg-slate-900 border border-slate-800 font-semibold text-emerald-300">
+                  🎵 ${board.trackCount} ${board.trackCount === 1 ? 'sonido' : 'sonidos'}
+                </span>
+                ${board.totalDuration > 0 ? `
+                  <span class="px-2.5 py-0.5 rounded-lg bg-slate-900 border border-slate-800 font-mono text-slate-300">
+                    ⏱ ${formatSeconds(board.totalDuration)}
+                  </span>
+                ` : ''}
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between gap-2">
+              <span class="text-[11px] text-slate-500">Act: ${dateFormatted}</span>
+              <button type="button" onclick="openSoundBoardById('${board.id}', true)" class="min-h-[40px] px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-bold text-xs shadow-md shadow-emerald-500/15 transition-all cursor-pointer">
+                Abrir mesa →
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openCreateBoardForm() {
+      const box = document.getElementById('createBoardInlineBox');
+      box.classList.remove('hidden');
+      const input = document.getElementById('newBoardNameInput');
+      input.value = '';
+      setTimeout(() => input.focus(), 40);
+    }
+
+    function closeCreateBoardForm() {
+      document.getElementById('createBoardInlineBox').classList.add('hidden');
+    }
+
+    async function handleCreateBoardSubmit(event) {
+      event.preventDefault();
+      if (!boardState.currentUser) return;
+      const input = document.getElementById('newBoardNameInput');
+      const name = input.value.trim();
+      if (!name) return;
+
+      const newBoard = {
+        id: 'sb-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        username: boardState.currentUser,
+        name,
+        createdAt: Date.now(),
         updatedAt: Date.now()
       };
 
-      await savePadToLocalDB(padObj);
-      await syncPadToFirestore(padObj);
-      boardState.pads = await getAllPadsFromLocalDB();
-      renderPads();
-      soundModal.close();
-      showToast("✅ Pad guardado correctamente");
-    });
+      await dbPut('soundboards', newBoard);
+      closeCreateBoardForm();
+      await openSoundBoardById(newBoard.id, true);
+      showToast(`SoundBoard «${name}» creada`);
+    }
 
-    let mediaRecorder = null;
-    let recordedChunks = [];
-    document.getElementById("btnRecordMic").addEventListener("click", async () => {
-      const btn = document.getElementById("btnRecordMic");
-      if (mediaRecorder && mediaRecorder.state === "recording") {
-        mediaRecorder.stop();
-        btn.textContent = "🎙️ Grabar Voz";
-        btn.classList.remove("btn-danger");
+    function promptInlineBoardCardRename(boardId, event) {
+      if (event) event.stopPropagation();
+      const board = boardState.userBoards.find(b => b.id === boardId);
+      const container = document.getElementById(`board-card-title-${boardId}`);
+      if (!board || !container) return;
+
+      container.innerHTML = `
+        <input
+          type="text"
+          id="board-rename-input-${boardId}"
+          value="${escapeHtml(board.name)}"
+          onclick="event.stopPropagation()"
+          onkeydown="if(event.key==='Enter'){event.preventDefault(); commitBoardCardRename('${boardId}');} else if(event.key==='Escape'){renderUserBoardsCards();}"
+          onblur="commitBoardCardRename('${boardId}')"
+          class="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-emerald-400 text-sm font-bold text-white focus:outline-none"
+        />
+      `;
+      const inp = document.getElementById(`board-rename-input-${boardId}`);
+      if (inp) {
+        inp.focus();
+        inp.select();
+      }
+    }
+
+    async function commitBoardCardRename(boardId) {
+      const board = boardState.userBoards.find(b => b.id === boardId);
+      const inp = document.getElementById(`board-rename-input-${boardId}`);
+      if (!board || !inp) return;
+
+      const newName = inp.value.trim();
+      if (newName && newName !== board.name) {
+        board.name = newName;
+        board.updatedAt = Date.now();
+        await dbPut('soundboards', board);
+        showToast('SoundBoard renombrada');
+      }
+      await renderUserBoardsCards();
+    }
+
+    let boardIdPendingDelete = null;
+    function requestDeleteBoard(boardId, boardName, event) {
+      if (event) event.stopPropagation();
+      boardIdPendingDelete = boardId;
+      document.getElementById('deleteBoardModalDesc').textContent = `Se eliminarán «${boardName}» y todos sus archivos MP3 guardados en este navegador.`;
+      document.getElementById('confirmDeleteBoardBtn').onclick = confirmDeleteBoardExecution;
+      document.getElementById('deleteBoardModal').classList.remove('hidden');
+    }
+
+    function closeDeleteBoardModal() {
+      boardIdPendingDelete = null;
+      document.getElementById('deleteBoardModal').classList.add('hidden');
+    }
+
+    async function confirmDeleteBoardExecution() {
+      const boardId = boardIdPendingDelete;
+      closeDeleteBoardModal();
+      if (!boardId) return;
+
+      // Borrar todas las pistas de esa SoundBoard en IndexedDB
+      const tracks = await dbGetByIndex('tracks', 'soundboardId', boardId);
+      for (const t of tracks) {
+        await dbDelete('tracks', t.id);
+      }
+      await dbDelete('soundboards', boardId);
+
+      if (boardState.activeBoardId === boardId) {
+        boardState.activeBoardId = null;
+        boardState.activeBoardMeta = null;
+        localStorage.removeItem('pepe_sb_active_board_id');
+      }
+
+      await openBoardsMenuView();
+      showToast('SoundBoard eliminada');
+    }
+
+    // -------------------------------------------------------------------------
+    // ABRIR UNA SOUNDBOARD Y RECONSTRUIR TODOS SUS MP3 DESDE INDEXEDDB
+    // -------------------------------------------------------------------------
+    function releaseCurrentPadsMemory() {
+      boardState.pads.forEach(pad => {
+        pad.audio.pause();
+        if (pad.objectUrl) {
+          URL.revokeObjectURL(pad.objectUrl);
+        }
+      });
+      boardState.pads = [];
+      boardState.lastTriggeredPadId = null;
+    }
+
+    async function openSoundBoardById(boardId, announce = false) {
+      const boardMeta = await dbGet('soundboards', boardId);
+      if (!boardMeta) return;
+
+      stopAllSounds();
+      releaseCurrentPadsMemory();
+
+      boardState.activeBoardId = boardId;
+      boardState.activeBoardMeta = boardMeta;
+      localStorage.setItem('pepe_sb_active_board_id', boardId);
+
+      // Cargar todas las pistas asociadas desde IndexedDB ordenadas por su índice
+      const savedTracks = await dbGetByIndex('tracks', 'soundboardId', boardId);
+      savedTracks.sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0));
+
+      savedTracks.forEach((track, idx) => {
+        if (!track.blob) return;
+        const objectUrl = URL.createObjectURL(track.blob);
+        const accent = PAD_ACCENTS[track.accentIndex ?? (idx % PAD_ACCENTS.length)];
+        const audio = new Audio(objectUrl);
+        audio.preload = 'metadata';
+        audio.volume = boardState.isMuted ? 0 : Math.max(0, Math.min(1, boardState.masterVolume * (track.volume ?? 1.0)));
+
+        const padObj = {
+          id: track.id,
+          title: track.title,
+          fileName: track.fileName,
+          mimeType: track.mimeType || track.blob.type || 'audio/mpeg',
+          blob: track.blob,
+          objectUrl,
+          audio,
+          volume: track.volume ?? 1.0,
+          isPadMuted: false,
+          loop: Boolean(track.loop),
+          duration: track.duration || 0,
+          isPlaying: false,
+          isPaused: false,
+          isScrubbing: false,
+          scrubTargetTime: 0,
+          customSeekPoint: false,
+          accentIndex: track.accentIndex ?? (idx % PAD_ACCENTS.length),
+          accent
+        };
+
+        audio.addEventListener('loadedmetadata', () => {
+          padObj.duration = isFinite(audio.duration) ? audio.duration : padObj.duration;
+          updatePadTimeUI(padObj);
+        });
+
+        audio.addEventListener('ended', () => {
+          if (!padObj.loop) {
+            padObj.isPlaying = false;
+            padObj.isPaused = false;
+            padObj.customSeekPoint = false;
+            audio.currentTime = 0;
+            updatePadVisualState(padObj);
+            updatePadProgressUI(padObj);
+          }
+        });
+
+        boardState.pads.push(padObj);
+      });
+
+      document.getElementById('activeBoardTitleHeader').textContent = boardMeta.name;
+      document.getElementById('activeBoardNameHeading').textContent = boardMeta.name;
+      updateAuthHeaderUI();
+      switchViewMode('workspace');
+      renderPadsGrid();
+
+      if (announce) {
+        showToast(`Abierta: ${boardMeta.name} (${boardState.pads.length} pistas)`);
+      }
+    }
+
+    function enableActiveBoardRename() {
+      if (!boardState.activeBoardMeta) return;
+      const box = document.getElementById('activeBoardNameDisplayBox');
+      const currentName = boardState.activeBoardMeta.name;
+      box.innerHTML = `
+        <input
+          type="text"
+          id="activeBoardHeaderRenameInput"
+          value="${escapeHtml(currentName)}"
+          onkeydown="if(event.key==='Enter'){event.preventDefault(); commitActiveBoardRename();} else if(event.key==='Escape'){restoreActiveBoardNameDisplay();}"
+          onblur="commitActiveBoardRename()"
+          class="px-2.5 py-1 rounded-lg bg-slate-950 border border-emerald-400 text-sm font-bold text-white focus:outline-none"
+        />
+      `;
+      const inp = document.getElementById('activeBoardHeaderRenameInput');
+      if (inp) {
+        inp.focus();
+        inp.select();
+      }
+    }
+
+    function restoreActiveBoardNameDisplay() {
+      if (!boardState.activeBoardMeta) return;
+      const box = document.getElementById('activeBoardNameDisplayBox');
+      const name = boardState.activeBoardMeta.name;
+      box.innerHTML = `
+        <h2 id="activeBoardNameHeading" class="text-sm sm:text-base font-bold text-white truncate">${escapeHtml(name)}</h2>
+        <button type="button" onclick="enableActiveBoardRename()" title="Renombrar esta SoundBoard" class="p-1 rounded-lg text-slate-400 hover:text-emerald-300 hover:bg-slate-800 text-xs cursor-pointer">
+          ✏️
+        </button>
+      `;
+      document.getElementById('activeBoardTitleHeader').textContent = name;
+    }
+
+    async function commitActiveBoardRename() {
+      const inp = document.getElementById('activeBoardHeaderRenameInput');
+      if (!inp || !boardState.activeBoardMeta) return;
+      const newName = inp.value.trim();
+      if (newName && newName !== boardState.activeBoardMeta.name) {
+        boardState.activeBoardMeta.name = newName;
+        boardState.activeBoardMeta.updatedAt = Date.now();
+        await dbPut('soundboards', boardState.activeBoardMeta);
+        triggerAutoSaveFeedback();
+      }
+      restoreActiveBoardNameDisplay();
+    }
+
+    // -------------------------------------------------------------------------
+    // GUARDADO AUTOMÁTICO EN TIEMPO REAL EN INDEXEDDB
+    // -------------------------------------------------------------------------
+    function triggerAutoSaveFeedback() {
+      if (!boardState.currentUser || !boardState.activeBoardId) return;
+      const badge = document.getElementById('autoSaveBadge');
+      const detail = document.getElementById('saveStatusDetailedText');
+      if (badge) badge.textContent = 'Guardando...';
+      if (detail) detail.textContent = 'Guardando cambios...';
+
+      clearTimeout(boardState.saveDebounceTimer);
+      boardState.saveDebounceTimer = setTimeout(() => {
+        if (badge) badge.textContent = 'Guardado automáticamente ✓';
+        if (detail) detail.textContent = 'Guardado automáticamente ✓';
+      }, 450);
+    }
+
+    async function syncAllActivePadsToDatabase() {
+      if (!boardState.currentUser || !boardState.activeBoardId) return;
+      triggerAutoSaveFeedback();
+
+      const boardId = boardState.activeBoardId;
+      const existingTracks = await dbGetByIndex('tracks', 'soundboardId', boardId);
+      const currentIds = new Set(boardState.pads.map(p => p.id));
+
+      // Eliminar de IndexedDB pistas que hayan sido borradas de la mesa
+      for (const oldTrack of existingTracks) {
+        if (!currentIds.has(oldTrack.id)) {
+          await dbDelete('tracks', oldTrack.id);
+        }
+      }
+
+      // Guardar/actualizar cada pad con su Blob real, orden, volumen, loop y duración
+      for (let i = 0; i < boardState.pads.length; i++) {
+        const pad = boardState.pads[i];
+        await dbPut('tracks', {
+          id: pad.id,
+          soundboardId: boardId,
+          username: boardState.currentUser,
+          title: pad.title,
+          fileName: pad.fileName,
+          mimeType: pad.mimeType || 'audio/mpeg',
+          blob: pad.blob,
+          volume: pad.volume,
+          loop: pad.loop,
+          duration: pad.duration || pad.audio.duration || 0,
+          orderIndex: i,
+          accentIndex: pad.accentIndex ?? (i % PAD_ACCENTS.length)
+        });
+      }
+
+      if (boardState.activeBoardMeta) {
+        boardState.activeBoardMeta.updatedAt = Date.now();
+        await dbPut('soundboards', boardState.activeBoardMeta);
+      }
+    }
+
+    async function persistSinglePadMetadata(pad) {
+      if (!boardState.currentUser || !boardState.activeBoardId) return;
+      const orderIndex = boardState.pads.findIndex(p => p.id === pad.id);
+      if (orderIndex === -1) return;
+
+      triggerAutoSaveFeedback();
+      await dbPut('tracks', {
+        id: pad.id,
+        soundboardId: boardState.activeBoardId,
+        username: boardState.currentUser,
+        title: pad.title,
+        fileName: pad.fileName,
+        mimeType: pad.mimeType || 'audio/mpeg',
+        blob: pad.blob,
+        volume: pad.volume,
+        loop: pad.loop,
+        duration: pad.duration || pad.audio.duration || 0,
+        orderIndex,
+        accentIndex: pad.accentIndex ?? (orderIndex % PAD_ACCENTS.length)
+      });
+
+      if (boardState.activeBoardMeta) {
+        boardState.activeBoardMeta.updatedAt = Date.now();
+        await dbPut('soundboards', boardState.activeBoardMeta);
+      }
+    }
+
+    // Bucle suave a 60fps para actualizar los deslizadores de tiempo mientras suenan
+    function startProgressLoop() {
+      if (boardState.rafId) return;
+      const tick = () => {
+        boardState.pads.forEach(pad => {
+          if (pad.isPlaying && !pad.isScrubbing) {
+            updatePadProgressUI(pad);
+          }
+        });
+        boardState.rafId = requestAnimationFrame(tick);
+      };
+      boardState.rafId = requestAnimationFrame(tick);
+    }
+    startProgressLoop();
+
+    // -------------------------------------------------------------------------
+    // IMPORTACIÓN DE ARCHIVOS DE AUDIO (SIN LÍMITE NI VENTANAS)
+    // -------------------------------------------------------------------------
+    function handleFileInputSelect(event) {
+      const files = Array.from(event.target.files || []);
+      if (files.length > 0) {
+        importAudioFiles(files);
+      }
+      event.target.value = '';
+    }
+
+    function handleGlobalFileDragOver(event) {
+      event.preventDefault();
+      // Mostrar overlay solo cuando se arrastran archivos externos (no cuando se reordena un pad)
+      if (!boardState.draggedPadId && event.dataTransfer && Array.from(event.dataTransfer.types).includes('Files')) {
+        document.getElementById('globalDropOverlay').classList.remove('hidden');
+      }
+    }
+
+    function handleGlobalFileDragLeave(event) {
+      if (event.clientX === 0 && event.clientY === 0) {
+        document.getElementById('globalDropOverlay').classList.add('hidden');
+      }
+    }
+
+    function handleGlobalFileDrop(event) {
+      event.preventDefault();
+      document.getElementById('globalDropOverlay').classList.add('hidden');
+
+      if (boardState.draggedPadId) return;
+
+      const files = Array.from(event.dataTransfer?.files || []);
+      if (files.length > 0) {
+        importAudioFiles(files);
+      }
+    }
+
+    function importAudioFiles(fileList) {
+      const validExtensions = /\.(mp3|wav|ogg|m4a|aac|flac|opus|webm)$/i;
+      const audioFiles = fileList.filter(f => f.type.startsWith('audio/') || validExtensions.test(f.name));
+
+      if (audioFiles.length === 0) {
+        showToast('No se detectaron archivos de audio válidos');
         return;
       }
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        recordedChunks = [];
-        mediaRecorder = new MediaRecorder(stream);
-        mediaRecorder.ondataavailable = (ev) => {
-          if (ev.data.size > 0) recordedChunks.push(ev.data);
+
+      // Ordenar naturalmente por nombre de archivo para mantener numeración (01, 02, 10...)
+      audioFiles.sort((a, b) => a.name.localeCompare(b.name, 'es', { numeric: true, sensitivity: 'base' }));
+
+      audioFiles.forEach((file) => {
+        const objectUrl = URL.createObjectURL(file);
+        const cleanTitle = file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim() || file.name;
+        const padId = 'pad-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+        const accentIndex = boardState.pads.length % PAD_ACCENTS.length;
+
+        const audio = new Audio(objectUrl);
+        audio.preload = 'metadata';
+        audio.volume = boardState.isMuted ? 0 : boardState.masterVolume;
+
+        const padObj = {
+          id: padId,
+          title: cleanTitle,
+          fileName: file.name,
+          mimeType: file.type || 'audio/mpeg',
+          blob: file,
+          objectUrl,
+          audio,
+          volume: 1.0,
+          isPadMuted: false,
+          loop: false,
+          duration: 0,
+          isPlaying: false,
+          isPaused: false,
+          isScrubbing: false,
+          scrubTargetTime: 0,
+          customSeekPoint: false,
+          accentIndex,
+          accent: PAD_ACCENTS[accentIndex]
         };
-        mediaRecorder.onstop = async () => {
-          stream.getTracks().forEach((t) => t.stop());
-          const blob = new Blob(recordedChunks, { type: "audio/webm" });
-          const base64 = await new Promise((res) => {
-            const r = new FileReader();
-            r.onload = () => res(r.result);
-            r.readAsDataURL(blob);
-          });
-          const newPad = {
-            id: `rec-${Date.now()}`,
-            name: `🎙️ Grabación ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`,
-            board: "Escena 1",
-            color: "#10b981",
-            url: "",
-            audioBase64: base64,
-            volume: 1,
-            loop: false,
-            order: boardState.pads.length + 1,
-            updatedAt: Date.now()
-          };
-          await savePadToLocalDB(newPad);
-          await syncPadToFirestore(newPad);
-          boardState.pads = await getAllPadsFromLocalDB();
-          renderPads();
-          showToast("✅ Grabación añadida al tablero");
-        };
-        mediaRecorder.start();
-        btn.textContent = "⏹️ Detener Grabación";
-        btn.classList.add("btn-danger");
-      } catch {
-        showToast("⚠️ No se pudo acceder al micrófono.");
-      }
-    });
 
-    document.getElementById("btnCloudConfig").addEventListener("click", () => {
-      document.getElementById("firebaseConfigInput").value = localStorage.getItem("pepe_firebase_config") || "";
-      cloudModal.showModal();
-    });
-    document.getElementById("btnCancelCloud").addEventListener("click", () => cloudModal.close());
-    document.getElementById("btnDisconnectCloud").addEventListener("click", () => {
-      localStorage.removeItem("pepe_firebase_config");
-      const btn = document.getElementById("btnCloudConfig");
-      btn.textContent = "☁️ Nube: Local";
-      btn.classList.remove("btn-cloud-ok");
-      cloudModal.close();
-      showToast("🔌 Nube desconectada");
-    });
-    document.getElementById("cloudForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      try {
-        const cfg = parseFirebaseConfig(document.getElementById("firebaseConfigInput").value);
-        localStorage.setItem("pepe_firebase_config", JSON.stringify(cfg));
-        cloudModal.close();
-        await initCloudSync(cfg);
-        showToast("☁️ Conectando con Firebase...");
-      } catch {
-        showToast("⚠️ El formato de firebaseConfig no es válido.");
-      }
-    });
+        // Eventos del elemento Audio para actualización en tiempo real
+        audio.addEventListener('loadedmetadata', () => {
+          padObj.duration = isFinite(audio.duration) ? audio.duration : 0;
+          updatePadTimeUI(padObj);
+          persistSinglePadMetadata(padObj);
+        });
 
-    document.getElementById("btnResetDefaults").addEventListener("click", async () => {
-      stopAllSounds();
-      boardState.pads = await seedDefaultSounds(true);
-      renderPads();
-      showToast("🔄 Los 7 audios por defecto han sido restaurados");
-    });
+        audio.addEventListener('ended', () => {
+          if (!padObj.loop) {
+            padObj.isPlaying = false;
+            padObj.isPaused = false;
+            padObj.customSeekPoint = false;
+            audio.currentTime = 0;
+            updatePadVisualState(padObj);
+            updatePadProgressUI(padObj);
+          }
+        });
 
-    document.getElementById("userBadge").textContent = `👤 ${boardState.user}`;
-    document.getElementById("userBadge").addEventListener("click", () => {
-      const next = prompt("Nombre de usuario para sincronizar tablero:", boardState.user);
-      if (next && next.trim()) {
-        boardState.user = next.trim();
-        localStorage.setItem("pepe_user", boardState.user);
-        document.getElementById("userBadge").textContent = `👤 ${boardState.user}`;
-        location.reload();
-      }
-    });
-
-    document.getElementById("boardTabs").addEventListener("click", (e) => {
-      const pill = e.target.closest(".tab-pill");
-      if (!pill) return;
-      document.querySelectorAll(".tab-pill").forEach((p) => p.classList.remove("active"));
-      pill.classList.add("active");
-      boardState.activeBoard = pill.dataset.board;
-      renderPads();
-    });
-
-    document.getElementById("searchInput").addEventListener("input", (e) => {
-      boardState.search = e.target.value;
-      renderPads();
-    });
-
-    document.getElementById("btnStopAll").addEventListener("click", stopAllSounds);
-
-    document.getElementById("btnPauseResume").addEventListener("click", () => {
-      const id = boardState.currentMainPadId;
-      if (!id || !boardState.activeAudios.has(id)) return;
-      const audio = boardState.activeAudios.get(id);
-      if (audio.paused) audio.play();
-      else audio.pause();
-    });
-
-    document.getElementById("seekSlider").addEventListener("input", (e) => {
-      const id = boardState.currentMainPadId;
-      if (!id || !boardState.activeAudios.has(id)) return;
-      const audio = boardState.activeAudios.get(id);
-      if (audio.duration) {
-        audio.currentTime = (e.target.value / 100) * audio.duration;
-      }
-    });
-
-    document.getElementById("masterVolume").addEventListener("input", (e) => {
-      const masterVol = parseFloat(e.target.value);
-      boardState.activeAudios.forEach((audio, id) => {
-        const pad = boardState.pads.find((p) => p.id === id);
-        audio.volume = Math.min(1, Math.max(0, (pad?.volume ?? 1) * masterVol));
+        boardState.pads.push(padObj);
       });
-    });
 
-    document.addEventListener("keydown", (e) => {
-      if (["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
-      if (e.key === "Escape") {
+      renderPadsGrid();
+      syncAllActivePadsToDatabase();
+      showToast(boardState.currentUser
+        ? `${audioFiles.length} sonido(s) importado(s) y guardados en @${boardState.currentUser}`
+        : `${audioFiles.length} sonido(s) importado(s)`);
+    }
+
+    // -------------------------------------------------------------------------
+    // CONTROL DE REPRODUCCIÓN INSTANTÁNEA (1 CLIC) Y SCRUBBING DE TIEMPO
+    // -------------------------------------------------------------------------
+    function triggerPad(padId) {
+      const pad = boardState.pads.find(p => p.id === padId);
+      if (!pad) return;
+
+      const audio = pad.audio;
+
+      // Si el pad ya está sonando: decidir según el selector global (Reiniciar vs Play/Pausa)
+      if (pad.isPlaying) {
+        if (boardState.retriggerMode === 'pause') {
+          audio.pause();
+          pad.isPlaying = false;
+          pad.isPaused = true;
+          updatePadVisualState(pad);
+          return;
+        } else {
+          // Modo Disparo rápido / Reiniciar
+          audio.currentTime = 0;
+          pad.customSeekPoint = false;
+          audio.volume = computeEffectiveVolume(pad);
+          audio.play().catch(() => {});
+          boardState.lastTriggeredPadId = pad.id;
+          updatePadVisualState(pad);
+          updatePadProgressUI(pad);
+          return;
+        }
+      }
+
+      // Si está en modo "Uno a la vez", detener cualquier otro pad activo
+      if (boardState.channelMode === 'single') {
+        boardState.pads.forEach(otherPad => {
+          if (otherPad.id !== pad.id && (otherPad.isPlaying || otherPad.isPaused || otherPad.audio.currentTime > 0)) {
+            stopSinglePad(otherPad);
+          }
+        });
+      }
+
+      // Respetar el punto elegido si el usuario movió el deslizador antes de darle a Play
+      if (boardState.retriggerMode === 'restart' && !pad.isPaused && !pad.customSeekPoint) {
+        audio.currentTime = 0;
+      }
+
+      audio.loop = pad.loop;
+      audio.volume = computeEffectiveVolume(pad);
+      audio.play().then(() => {
+        pad.isPlaying = true;
+        pad.isPaused = false;
+        pad.customSeekPoint = false;
+        boardState.lastTriggeredPadId = pad.id;
+        updatePadVisualState(pad);
+      }).catch(() => {
+        showToast('Pulsa de nuevo para activar el audio en el navegador');
+      });
+    }
+
+    // Botón directo de Pausa / Reanudar dentro del pad sin reiniciar desde 0
+    function togglePadPauseResume(padId, event) {
+      if (event) event.stopPropagation();
+      const pad = boardState.pads.find(p => p.id === padId);
+      if (!pad) return;
+
+      if (pad.isPlaying) {
+        pad.audio.pause();
+        pad.isPlaying = false;
+        pad.isPaused = true;
+        updatePadVisualState(pad);
+      } else {
+        if (boardState.channelMode === 'single') {
+          boardState.pads.forEach(otherPad => {
+            if (otherPad.id !== pad.id && (otherPad.isPlaying || otherPad.isPaused || otherPad.audio.currentTime > 0)) {
+              stopSinglePad(otherPad);
+            }
+          });
+        }
+        pad.audio.loop = pad.loop;
+        pad.audio.volume = computeEffectiveVolume(pad);
+        pad.audio.play().then(() => {
+          pad.isPlaying = true;
+          pad.isPaused = false;
+          pad.customSeekPoint = false;
+          boardState.lastTriggeredPadId = pad.id;
+          updatePadVisualState(pad);
+        }).catch(() => {});
+      }
+    }
+
+    // Botón rápido para volver al principio (00:00)
+    function rewindPadToStart(padId, event) {
+      if (event) event.stopPropagation();
+      const pad = boardState.pads.find(p => p.id === padId);
+      if (!pad) return;
+
+      pad.audio.currentTime = 0;
+      pad.customSeekPoint = false;
+      updatePadProgressUI(pad);
+      if (!pad.isPlaying && pad.isPaused) {
+        pad.isPaused = false;
+        updatePadVisualState(pad);
+      }
+    }
+
+    // Cálculo normalizado (0 a 1) a partir de la posición horizontal del puntero en la pista
+    function computeSliderRatioFromPointer(trackEl, clientX) {
+      const rect = trackEl.getBoundingClientRect();
+      if (rect.width <= 0) return 0;
+      const rawRatio = (clientX - rect.left) / rect.width;
+      return Math.max(0, Math.min(1, rawRatio));
+    }
+
+    // Arrastre libre de la barra de tiempo/posición (Pointer Events + setPointerCapture)
+    function startPadSeekDrag(padId, event) {
+      event.stopPropagation();
+      if (event.button !== undefined && event.button !== 0 && event.pointerType === 'mouse') return;
+
+      const pad = boardState.pads.find(p => p.id === padId);
+      const trackEl = document.getElementById(`seek-slider-${padId}`);
+      if (!pad || !trackEl) return;
+
+      pad.isScrubbing = true;
+      trackEl.classList.add('is-dragging');
+      try {
+        trackEl.setPointerCapture(event.pointerId);
+      } catch (e) {}
+
+      applyPadSeekRatio(pad, computeSliderRatioFromPointer(trackEl, event.clientX), false);
+    }
+
+    function movePadSeekDrag(padId, event) {
+      event.stopPropagation();
+      const pad = boardState.pads.find(p => p.id === padId);
+      const trackEl = document.getElementById(`seek-slider-${padId}`);
+      if (!pad || !pad.isScrubbing || !trackEl) return;
+
+      applyPadSeekRatio(pad, computeSliderRatioFromPointer(trackEl, event.clientX), false);
+    }
+
+    function endPadSeekDrag(padId, event) {
+      event.stopPropagation();
+      const pad = boardState.pads.find(p => p.id === padId);
+      const trackEl = document.getElementById(`seek-slider-${padId}`);
+      if (!pad || !pad.isScrubbing) return;
+
+      if (trackEl) {
+        trackEl.classList.remove('is-dragging');
+        try {
+          if (trackEl.hasPointerCapture(event.pointerId)) {
+            trackEl.releasePointerCapture(event.pointerId);
+          }
+        } catch (e) {}
+      }
+
+      if (trackEl && typeof event.clientX === 'number') {
+        applyPadSeekRatio(pad, computeSliderRatioFromPointer(trackEl, event.clientX), true);
+      } else {
+        applyPadSeekRatio(pad, pad.duration > 0 ? pad.scrubTargetTime / pad.duration : 0, true);
+      }
+
+      pad.isScrubbing = false;
+      updatePadProgressUI(pad);
+    }
+
+    function applyPadSeekRatio(pad, ratio, commitNow) {
+      const pct = ratio * 100;
+      const fillEl = document.getElementById(`seek-fill-${pad.id}`);
+      const thumbEl = document.getElementById(`seek-thumb-${pad.id}`);
+      const trackEl = document.getElementById(`seek-slider-${pad.id}`);
+
+      if (fillEl) fillEl.style.width = `${pct}%`;
+      if (thumbEl) thumbEl.style.left = `${pct}%`;
+      if (trackEl) trackEl.setAttribute('aria-valuenow', String(Math.round(pct)));
+
+      const duration = pad.duration || pad.audio.duration || 0;
+      if (duration > 0) {
+        const targetTime = ratio * duration;
+        pad.scrubTargetTime = targetTime;
+
+        const timeEl = document.getElementById(`time-${pad.id}`);
+        if (timeEl) {
+          timeEl.textContent = `${formatSeconds(targetTime)} / ${formatSeconds(duration)}`;
+        }
+
+        // Aplicar el seek suavemente en tiempo real si el audio ya está cargado, y confirmarlo al soltar
+        if (commitNow || pad.audio.readyState >= 2) {
+          try {
+            pad.audio.currentTime = targetTime;
+          } catch (e) {}
+        }
+
+        if (!pad.isPlaying) {
+          pad.customSeekPoint = targetTime > 0;
+        }
+      }
+    }
+
+    function stopSinglePad(pad) {
+      pad.audio.pause();
+      pad.audio.currentTime = 0;
+      pad.isPlaying = false;
+      pad.isPaused = false;
+      pad.customSeekPoint = false;
+      updatePadVisualState(pad);
+      updatePadProgressUI(pad);
+    }
+
+    function stopAllSounds() {
+      let stoppedAny = false;
+      boardState.pads.forEach(pad => {
+        if (pad.isPlaying || pad.isPaused || pad.audio.currentTime > 0) {
+          stopSinglePad(pad);
+          stoppedAny = true;
+        }
+      });
+      if (stoppedAny) {
+        showToast('⏹ Todos los sonidos detenidos');
+      }
+    }
+
+    function playNextSequentialSound() {
+      if (boardState.pads.length === 0) {
+        showToast('Importa primero algún archivo MP3');
+        return;
+      }
+
+      let nextIndex = 0;
+      if (boardState.lastTriggeredPadId) {
+        const currentIndex = boardState.pads.findIndex(p => p.id === boardState.lastTriggeredPadId);
+        if (currentIndex !== -1) {
+          nextIndex = (currentIndex + 1) % boardState.pads.length;
+        }
+      }
+
+      const nextPad = boardState.pads[nextIndex];
+      // Forzar inicio limpio desde 0 al avanzar secuencialmente
+      nextPad.audio.currentTime = 0;
+      nextPad.isPaused = false;
+      nextPad.customSeekPoint = false;
+      triggerPad(nextPad.id);
+
+      // Desplazar suavemente si el pad está fuera de vista
+      const cardEl = document.getElementById(`card-${nextPad.id}`);
+      if (cardEl) {
+        cardEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // VOLUMEN MAESTRO, VOLUMEN INDIVIDUAL Y LOOP POR PAD
+    // -------------------------------------------------------------------------
+    function computeEffectiveVolume(pad) {
+      if (boardState.isMuted || pad.isPadMuted) return 0;
+      return Math.max(0, Math.min(1, boardState.masterVolume * pad.volume));
+    }
+
+    function applyVolumesToAllPads() {
+      boardState.pads.forEach(pad => {
+        pad.audio.volume = computeEffectiveVolume(pad);
+      });
+    }
+
+    function setMasterVolume(val) {
+      boardState.masterVolume = Math.max(0, Math.min(1, parseFloat(val)));
+      if (boardState.masterVolume > 0 && boardState.isMuted) {
+        boardState.isMuted = false;
+        document.getElementById('masterMuteBtn').textContent = '🔊';
+      }
+      const pct = Math.round(boardState.masterVolume * 100);
+      const fillEl = document.getElementById('masterVolumeFill');
+      const thumbEl = document.getElementById('masterVolumeThumb');
+      const trackEl = document.getElementById('masterVolumeSlider');
+      if (fillEl) fillEl.style.width = `${pct}%`;
+      if (thumbEl) thumbEl.style.left = `${pct}%`;
+      if (trackEl) trackEl.setAttribute('aria-valuenow', String(pct));
+      document.getElementById('masterVolumeLabel').textContent = `${pct}%`;
+      applyVolumesToAllPads();
+    }
+
+    let isDraggingMasterVolume = false;
+    function startMasterVolumeDrag(event) {
+      event.stopPropagation();
+      if (event.button !== undefined && event.button !== 0 && event.pointerType === 'mouse') return;
+      const trackEl = document.getElementById('masterVolumeSlider');
+      if (!trackEl) return;
+      isDraggingMasterVolume = true;
+      trackEl.classList.add('is-dragging');
+      try {
+        trackEl.setPointerCapture(event.pointerId);
+      } catch (e) {}
+      setMasterVolume(computeSliderRatioFromPointer(trackEl, event.clientX));
+    }
+
+    function moveMasterVolumeDrag(event) {
+      event.stopPropagation();
+      if (!isDraggingMasterVolume) return;
+      const trackEl = document.getElementById('masterVolumeSlider');
+      if (!trackEl) return;
+      setMasterVolume(computeSliderRatioFromPointer(trackEl, event.clientX));
+    }
+
+    function endMasterVolumeDrag(event) {
+      event.stopPropagation();
+      if (!isDraggingMasterVolume) return;
+      isDraggingMasterVolume = false;
+      const trackEl = document.getElementById('masterVolumeSlider');
+      if (trackEl) {
+        trackEl.classList.remove('is-dragging');
+        try {
+          if (trackEl.hasPointerCapture(event.pointerId)) {
+            trackEl.releasePointerCapture(event.pointerId);
+          }
+        } catch (e) {}
+      }
+    }
+
+    function toggleMasterMute() {
+      boardState.isMuted = !boardState.isMuted;
+      const btn = document.getElementById('masterMuteBtn');
+      btn.textContent = boardState.isMuted ? '🔇' : '🔊';
+      btn.classList.toggle('text-rose-400', boardState.isMuted);
+      applyVolumesToAllPads();
+      showToast(boardState.isMuted ? '🔇 Sonido maestro silenciado' : '🔊 Sonido maestro activado');
+    }
+
+    function setPadVolume(padId, val, event) {
+      if (event) event.stopPropagation();
+      const pad = boardState.pads.find(p => p.id === padId);
+      if (!pad) return;
+      pad.volume = Math.max(0, Math.min(1, parseFloat(val)));
+      if (pad.volume > 0 && pad.isPadMuted) {
+        pad.isPadMuted = false;
+        const muteBtn = document.getElementById(`pad-mute-${pad.id}`);
+        if (muteBtn) muteBtn.textContent = '🔈';
+      }
+      pad.audio.volume = computeEffectiveVolume(pad);
+      const pct = Math.round(pad.volume * 100);
+      const fillEl = document.getElementById(`vol-fill-${pad.id}`);
+      const thumbEl = document.getElementById(`vol-thumb-${pad.id}`);
+      const trackEl = document.getElementById(`vol-slider-${pad.id}`);
+      if (fillEl) fillEl.style.width = `${pct}%`;
+      if (thumbEl) thumbEl.style.left = `${pct}%`;
+      if (trackEl) trackEl.setAttribute('aria-valuenow', String(pct));
+      const label = document.getElementById(`vol-label-${pad.id}`);
+      if (label) label.textContent = `${pct}%`;
+    }
+
+    function startPadVolumeDrag(padId, event) {
+      event.stopPropagation();
+      if (event.button !== undefined && event.button !== 0 && event.pointerType === 'mouse') return;
+      const pad = boardState.pads.find(p => p.id === padId);
+      const trackEl = document.getElementById(`vol-slider-${padId}`);
+      if (!pad || !trackEl) return;
+      pad.isDraggingVol = true;
+      trackEl.classList.add('is-dragging');
+      try {
+        trackEl.setPointerCapture(event.pointerId);
+      } catch (e) {}
+      setPadVolume(padId, computeSliderRatioFromPointer(trackEl, event.clientX), event);
+    }
+
+    function movePadVolumeDrag(padId, event) {
+      event.stopPropagation();
+      const pad = boardState.pads.find(p => p.id === padId);
+      const trackEl = document.getElementById(`vol-slider-${padId}`);
+      if (!pad || !pad.isDraggingVol || !trackEl) return;
+      setPadVolume(padId, computeSliderRatioFromPointer(trackEl, event.clientX), event);
+    }
+
+    function endPadVolumeDrag(padId, event) {
+      event.stopPropagation();
+      const pad = boardState.pads.find(p => p.id === padId);
+      const trackEl = document.getElementById(`vol-slider-${padId}`);
+      if (!pad || !pad.isDraggingVol) return;
+      pad.isDraggingVol = false;
+      if (trackEl) {
+        trackEl.classList.remove('is-dragging');
+        try {
+          if (trackEl.hasPointerCapture(event.pointerId)) {
+            trackEl.releasePointerCapture(event.pointerId);
+          }
+        } catch (e) {}
+      }
+      persistSinglePadMetadata(pad);
+    }
+
+    function togglePadMute(padId, event) {
+      if (event) event.stopPropagation();
+      const pad = boardState.pads.find(p => p.id === padId);
+      if (!pad) return;
+      pad.isPadMuted = !pad.isPadMuted;
+      pad.audio.volume = computeEffectiveVolume(pad);
+      const muteBtn = document.getElementById(`pad-mute-${pad.id}`);
+      if (muteBtn) {
+        muteBtn.textContent = pad.isPadMuted ? '🔇' : '🔈';
+        muteBtn.classList.toggle('text-rose-400', pad.isPadMuted);
+      }
+    }
+
+    function togglePadLoop(padId, event) {
+      if (event) event.stopPropagation();
+      const pad = boardState.pads.find(p => p.id === padId);
+      if (!pad) return;
+      pad.loop = !pad.loop;
+      pad.audio.loop = pad.loop;
+      const loopBtn = document.getElementById(`loop-btn-${pad.id}`);
+      if (loopBtn) {
+        if (pad.loop) {
+          loopBtn.className = 'px-2 py-1 rounded-lg text-[11px] font-semibold bg-violet-500/25 text-violet-300 border border-violet-500/50 transition-colors cursor-pointer';
+        } else {
+          loopBtn.className = 'px-2 py-1 rounded-lg text-[11px] font-medium bg-slate-800/80 text-slate-400 hover:text-slate-200 border border-slate-700/80 transition-colors cursor-pointer';
+        }
+      }
+      persistSinglePadMetadata(pad);
+    }
+
+    // -------------------------------------------------------------------------
+    // SELECTORES GLOBALES DE MODO
+    // -------------------------------------------------------------------------
+    function setChannelMode(mode) {
+      boardState.channelMode = mode;
+      const singleBtn = document.getElementById('channelMode-single');
+      const mixBtn = document.getElementById('channelMode-mix');
+
+      if (mode === 'single') {
+        singleBtn.className = 'px-2.5 py-1 rounded-lg font-semibold transition-all bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 cursor-pointer';
+        mixBtn.className = 'px-2.5 py-1 rounded-lg font-medium text-slate-400 hover:text-slate-200 transition-all border border-transparent cursor-pointer';
+      } else {
+        mixBtn.className = 'px-2.5 py-1 rounded-lg font-semibold transition-all bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 cursor-pointer';
+        singleBtn.className = 'px-2.5 py-1 rounded-lg font-medium text-slate-400 hover:text-slate-200 transition-all border border-transparent cursor-pointer';
+      }
+    }
+
+    function setRetriggerMode(mode) {
+      boardState.retriggerMode = mode;
+      const restartBtn = document.getElementById('retriggerMode-restart');
+      const pauseBtn = document.getElementById('retriggerMode-pause');
+
+      if (mode === 'restart') {
+        restartBtn.className = 'px-2.5 py-1 rounded-lg font-semibold transition-all bg-amber-500/20 text-amber-300 border border-amber-500/40 cursor-pointer';
+        pauseBtn.className = 'px-2.5 py-1 rounded-lg font-medium text-slate-400 hover:text-slate-200 transition-all border border-transparent cursor-pointer';
+      } else {
+        pauseBtn.className = 'px-2.5 py-1 rounded-lg font-semibold transition-all bg-amber-500/20 text-amber-300 border border-amber-500/40 cursor-pointer';
+        restartBtn.className = 'px-2.5 py-1 rounded-lg font-medium text-slate-400 hover:text-slate-200 transition-all border border-transparent cursor-pointer';
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // EDICIÓN EN LÍNEA DEL NOMBRE DEL PAD (SIN VENTANAS EMERGENTES)
+    // -------------------------------------------------------------------------
+    function enableInlineTitleEdit(padId, event) {
+      if (event) event.stopPropagation();
+      const pad = boardState.pads.find(p => p.id === padId);
+      if (!pad) return;
+
+      const titleContainer = document.getElementById(`title-box-${pad.id}`);
+      if (!titleContainer) return;
+
+      titleContainer.innerHTML = `
+        <input
+          type="text"
+          id="edit-input-${pad.id}"
+          value="${escapeHtml(pad.title)}"
+          onclick="event.stopPropagation()"
+          onkeydown="handleTitleInputKeydown(event, '${pad.id}')"
+          onblur="commitInlineTitleEdit('${pad.id}')"
+          class="w-full px-2 py-1 rounded-lg bg-slate-950 border border-emerald-400 text-sm font-bold text-white focus:outline-none"
+        />
+      `;
+
+      const input = document.getElementById(`edit-input-${pad.id}`);
+      if (input) {
+        input.focus();
+        input.select();
+      }
+    }
+
+    function handleTitleInputKeydown(event, padId) {
+      event.stopPropagation();
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        commitInlineTitleEdit(padId);
+      } else if (event.key === 'Escape') {
+        event.preventDefault();
+        renderPadsGrid();
+      }
+    }
+
+    function commitInlineTitleEdit(padId) {
+      const pad = boardState.pads.find(p => p.id === padId);
+      const input = document.getElementById(`edit-input-${padId}`);
+      if (!pad || !input) return;
+
+      const newTitle = input.value.trim();
+      if (newTitle) {
+        pad.title = newTitle;
+        persistSinglePadMetadata(pad);
+      }
+      renderPadsGrid();
+    }
+
+    // -------------------------------------------------------------------------
+    // REORDENACIÓN DE PADS (DRAG & DROP + FLECHAS RÁPIDAS) Y ELIMINACIÓN
+    // -------------------------------------------------------------------------
+    function movePadOrder(padId, direction, event) {
+      if (event) event.stopPropagation();
+      const index = boardState.pads.findIndex(p => p.id === padId);
+      if (index === -1) return;
+      const targetIndex = index + direction;
+      if (targetIndex < 0 || targetIndex >= boardState.pads.length) return;
+
+      const [moved] = boardState.pads.splice(index, 1);
+      boardState.pads.splice(targetIndex, 0, moved);
+      renderPadsGrid();
+      syncAllActivePadsToDatabase();
+    }
+
+    function handlePadDragStart(event, padId) {
+      boardState.draggedPadId = padId;
+      event.dataTransfer.effectAllowed = 'move';
+      event.dataTransfer.setData('text/plain', padId);
+      const card = document.getElementById(`card-${padId}`);
+      if (card) card.classList.add('pad-dragging');
+    }
+
+    function handlePadDragOver(event, targetPadId) {
+      event.preventDefault();
+      if (!boardState.draggedPadId || boardState.draggedPadId === targetPadId) return;
+      const card = document.getElementById(`card-${targetPadId}`);
+      if (card) card.classList.add('pad-drag-over');
+    }
+
+    function handlePadDragLeave(event, targetPadId) {
+      const card = document.getElementById(`card-${targetPadId}`);
+      if (card) card.classList.remove('pad-drag-over');
+    }
+
+    function handlePadDrop(event, targetPadId) {
+      event.preventDefault();
+      event.stopPropagation();
+      const card = document.getElementById(`card-${targetPadId}`);
+      if (card) card.classList.remove('pad-drag-over');
+
+      const sourceId = boardState.draggedPadId;
+      boardState.draggedPadId = null;
+
+      if (!sourceId || sourceId === targetPadId) {
+        renderPadsGrid();
+        return;
+      }
+
+      const fromIdx = boardState.pads.findIndex(p => p.id === sourceId);
+      const toIdx = boardState.pads.findIndex(p => p.id === targetPadId);
+      if (fromIdx !== -1 && toIdx !== -1) {
+        const [moved] = boardState.pads.splice(fromIdx, 1);
+        boardState.pads.splice(toIdx, 0, moved);
+        syncAllActivePadsToDatabase();
+      }
+      renderPadsGrid();
+    }
+
+    function handlePadDragEnd() {
+      boardState.draggedPadId = null;
+      document.querySelectorAll('.pad-dragging, .pad-drag-over').forEach(el => {
+        el.classList.remove('pad-dragging', 'pad-drag-over');
+      });
+    }
+
+    function removePad(padId, event) {
+      if (event) event.stopPropagation();
+      const idx = boardState.pads.findIndex(p => p.id === padId);
+      if (idx === -1) return;
+
+      const pad = boardState.pads[idx];
+      pad.audio.pause();
+      URL.revokeObjectURL(pad.objectUrl);
+      boardState.pads.splice(idx, 1);
+
+      if (boardState.lastTriggeredPadId === padId) {
+        boardState.lastTriggeredPadId = null;
+      }
+      renderPadsGrid();
+      syncAllActivePadsToDatabase();
+    }
+
+    function clearAllPads() {
+      boardState.pads.forEach(pad => {
+        pad.audio.pause();
+        URL.revokeObjectURL(pad.objectUrl);
+      });
+      boardState.pads = [];
+      boardState.lastTriggeredPadId = null;
+      renderPadsGrid();
+      syncAllActivePadsToDatabase();
+      showToast('Mesa de sonidos despejada');
+    }
+
+    // -------------------------------------------------------------------------
+    // RENDERIZADO DE LA CUADRÍCULA DE PADS Y ACTUALIZACIÓN DE PROGRESO
+    // -------------------------------------------------------------------------
+    function formatSeconds(sec) {
+      if (!isFinite(sec) || sec < 0) return '00:00';
+      const total = Math.floor(sec);
+      const mins = Math.floor(total / 60);
+      const secs = total % 60;
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function getShortcutBadgeForIndex(index) {
+      if (index < 9) return String(index + 1);
+      if (index === 9) return '0';
+      return null;
+    }
+
+    function renderPadsGrid() {
+      const grid = document.getElementById('padsGrid');
+      const emptyBox = document.getElementById('emptyStateBox');
+      const countBadge = document.getElementById('padCountBadge');
+      const clearBtn = document.getElementById('clearAllBtn');
+
+      const total = boardState.pads.length;
+      if (countBadge) countBadge.textContent = `${total} ${total === 1 ? 'pad' : 'pads'}`;
+
+      if (total === 0) {
+        if (grid) {
+          grid.classList.add('hidden');
+          grid.innerHTML = '';
+        }
+        if (emptyBox) emptyBox.classList.remove('hidden');
+        if (clearBtn) clearBtn.classList.add('hidden');
+        return;
+      }
+
+      if (emptyBox) emptyBox.classList.add('hidden');
+      if (grid) grid.classList.remove('hidden');
+      if (clearBtn) clearBtn.classList.remove('hidden');
+
+      if (!grid) return;
+      grid.innerHTML = boardState.pads.map((pad, idx) => {
+        const shortcut = getShortcutBadgeForIndex(idx);
+        const duration = pad.duration || pad.audio.duration || 0;
+        const progressPercent = duration > 0 ? Math.min(100, (pad.audio.currentTime / duration) * 100) : 0;
+        const volPercent = Math.round(pad.volume * 100);
+        const playingClasses = pad.isPlaying
+          ? 'pad-playing bg-[#192724] border-emerald-400'
+          : `bg-[#181C26] hover:bg-[#1E2330] ${pad.accent.border}`;
+
+        return `
+          <div
+            id="card-${pad.id}"
+            ondragover="handlePadDragOver(event, '${pad.id}')"
+            ondragleave="handlePadDragLeave(event, '${pad.id}')"
+            ondrop="handlePadDrop(event, '${pad.id}')"
+            onclick="triggerPad('${pad.id}')"
+            class="group relative rounded-2xl border ${playingClasses} p-4 flex flex-col justify-between gap-3 transition-all duration-150 cursor-pointer shadow-md"
+          >
+            <!-- Fila superior: Asa dedicada de arrastre (⋮⋮) + Número / Tecla rápida + Estado + Reordenar / Borrar -->
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <span
+                  draggable="true"
+                  ondragstart="handlePadDragStart(event, '${pad.id}')"
+                  ondragend="handlePadDragEnd()"
+                  onclick="event.stopPropagation()"
+                  title="Arrastra desde aquí para reordenar este pad"
+                  class="px-1.5 py-0.5 rounded-md text-xs font-bold text-slate-400 hover:text-white hover:bg-slate-800 cursor-grab active:cursor-grabbing select-none"
+                >
+                  ⋮⋮
+                </span>
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${pad.accent.badge} border">
+                  #${idx + 1}
+                </span>
+                ${shortcut !== null ? `
+                  <kbd title="Atajo de teclado: tecla ${shortcut}" class="px-1.5 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-slate-900 text-slate-300 border border-slate-700">
+                    Tecla ${shortcut}
+                  </kbd>
+                ` : ''}
+                <!-- Ecualizador animado cuando suena -->
+                <div id="eq-${pad.id}" class="${pad.isPlaying ? 'flex' : 'hidden'} items-end gap-0.5 h-3.5 ml-1">
+                  <span class="eq-bar-1 w-1 h-3.5 bg-emerald-400 rounded-full"></span>
+                  <span class="eq-bar-2 w-1 h-3.5 bg-emerald-400 rounded-full"></span>
+                  <span class="eq-bar-3 w-1 h-3.5 bg-emerald-400 rounded-full"></span>
+                </div>
+              </div>
+
+              <!-- Botones rápidos de orden y quitar pad -->
+              <div class="flex items-center gap-1" onclick="event.stopPropagation()">
+                <button type="button" onclick="movePadOrder('${pad.id}', -1, event)" ${idx === 0 ? 'disabled' : ''} title="Mover antes" class="w-6 h-6 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 disabled:opacity-25 text-xs transition-colors cursor-pointer">
+                  ◀
+                </button>
+                <button type="button" onclick="movePadOrder('${pad.id}', 1, event)" ${idx === total - 1 ? 'disabled' : ''} title="Mover después" class="w-6 h-6 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 disabled:opacity-25 text-xs transition-colors cursor-pointer">
+                  ▶
+                </button>
+                <button type="button" onclick="removePad('${pad.id}', event)" title="Quitar este pad" class="w-6 h-6 rounded-lg flex items-center justify-center text-slate-400 hover:text-rose-400 hover:bg-rose-500/15 text-xs transition-colors cursor-pointer">
+                  ✕
+                </button>
+              </div>
+            </div>
+
+            <!-- Zona central: Botón grande de Play/Estado + Título editable en línea -->
+            <div class="flex items-center gap-3 my-0.5">
+              <div id="play-icon-${pad.id}" class="w-12 h-12 rounded-2xl flex-shrink-0 flex items-center justify-center text-lg font-bold transition-all ${pad.isPlaying ? 'bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/30' : 'bg-slate-800/90 group-hover:bg-slate-700 text-slate-100'}">
+                ${pad.isPlaying ? (boardState.retriggerMode === 'pause' ? '❚❚' : '↻') : '▶'}
+              </div>
+
+              <div id="title-box-${pad.id}" class="min-w-0 flex-1" ondblclick="enableInlineTitleEdit('${pad.id}', event)">
+                <div class="flex items-start justify-between gap-1.5">
+                  <h3 class="text-sm sm:text-[15px] font-bold text-white leading-snug line-clamp-2 break-words" title="${escapeHtml(pad.title)}">
+                    ${escapeHtml(pad.title)}
+                  </h3>
+                  <button type="button" onclick="enableInlineTitleEdit('${pad.id}', event)" title="Renombrar sonido" class="p-1 rounded-md text-slate-400 hover:text-emerald-300 hover:bg-slate-800 flex-shrink-0 transition-colors cursor-pointer">
+                    ✏️
+                  </button>
+                </div>
+                <p class="text-[11px] text-slate-400 truncate mt-0.5">${escapeHtml(pad.fileName)}</p>
+              </div>
+            </div>
+
+            <!-- Barra deslizante libre de posición/tiempo (Scrubbing fluido con Pointer Events) -->
+            <div class="space-y-1.5" onclick="event.stopPropagation()">
+              <div class="flex items-center gap-2">
+                <button
+                  type="button"
+                  onclick="rewindPadToStart('${pad.id}', event)"
+                  title="Volver al principio (00:00)"
+                  class="w-7 h-7 rounded-lg flex-shrink-0 flex items-center justify-center text-xs bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors cursor-pointer"
+                >
+                  ⏮
+                </button>
+                <button
+                  type="button"
+                  id="pause-resume-btn-${pad.id}"
+                  onclick="togglePadPauseResume('${pad.id}', event)"
+                  title="Pausar / Reanudar desde este punto"
+                  class="w-7 h-7 rounded-lg flex-shrink-0 flex items-center justify-center text-xs bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors cursor-pointer"
+                >
+                  ${pad.isPlaying ? '⏸' : '▶'}
+                </button>
+                <div
+                  id="seek-slider-${pad.id}"
+                  role="slider"
+                  aria-label="Posición de reproducción"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  aria-valuenow="${Math.round(progressPercent)}"
+                  style="--fill-color: ${pad.isPlaying ? '#10B981' : pad.accent.hex};"
+                  onpointerdown="startPadSeekDrag('${pad.id}', event)"
+                  onpointermove="movePadSeekDrag('${pad.id}', event)"
+                  onpointerup="endPadSeekDrag('${pad.id}', event)"
+                  onpointercancel="endPadSeekDrag('${pad.id}', event)"
+                  title="Arrastra libremente el tirador para moverte a cualquier segundo"
+                  class="custom-slider-track flex-1 min-w-0"
+                >
+                  <div class="custom-slider-rail">
+                    <div id="seek-fill-${pad.id}" class="custom-slider-fill" style="width: ${progressPercent}%;"></div>
+                    <div id="seek-thumb-${pad.id}" class="custom-slider-thumb" style="left: ${progressPercent}%;"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center justify-between text-[11px] font-mono text-slate-400 tabular-nums px-0.5">
+                <span id="time-${pad.id}">${formatSeconds(pad.audio.currentTime)} / ${formatSeconds(duration)}</span>
+                <span id="status-tag-${pad.id}" class="font-sans font-semibold ${pad.isPlaying ? 'text-emerald-400' : (pad.isPaused ? 'text-amber-400' : 'text-slate-500')}">
+                  ${pad.isPlaying ? 'Sonando' : (pad.isPaused ? 'En pausa' : 'Listo')}
+                </span>
+              </div>
+            </div>
+
+            <!-- Fila inferior: Barra deslizante libre de Volumen individual + Loop (bucle) -->
+            <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2" onclick="event.stopPropagation()">
+              <div class="flex items-center gap-2 flex-1 min-w-0">
+                <button
+                  type="button"
+                  id="pad-mute-${pad.id}"
+                  onclick="togglePadMute('${pad.id}', event)"
+                  title="Silenciar / Activar este sonido"
+                  class="w-6 h-6 rounded-md flex items-center justify-center text-xs text-slate-400 hover:text-white cursor-pointer ${pad.isPadMuted ? 'text-rose-400' : ''}"
+                >
+                  ${pad.isPadMuted ? '🔇' : '🔈'}
+                </button>
+                <div
+                  id="vol-slider-${pad.id}"
+                  role="slider"
+                  aria-label="Volumen de ${escapeHtml(pad.title)}"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  aria-valuenow="${volPercent}"
+                  style="--fill-color: #10B981;"
+                  onpointerdown="startPadVolumeDrag('${pad.id}', event)"
+                  onpointermove="movePadVolumeDrag('${pad.id}', event)"
+                  onpointerup="endPadVolumeDrag('${pad.id}', event)"
+                  onpointercancel="endPadVolumeDrag('${pad.id}', event)"
+                  title="Arrastra libremente para ajustar el volumen de este sonido"
+                  class="custom-slider-track flex-1 min-w-0"
+                >
+                  <div class="custom-slider-rail">
+                    <div id="vol-fill-${pad.id}" class="custom-slider-fill" style="width: ${volPercent}%;"></div>
+                    <div id="vol-thumb-${pad.id}" class="custom-slider-thumb" style="left: ${volPercent}%;"></div>
+                  </div>
+                </div>
+                <span id="vol-label-${pad.id}" class="text-[10px] font-mono text-slate-400 w-8 text-right tabular-nums">
+                  ${volPercent}%
+                </span>
+              </div>
+
+              <button
+                type="button"
+                id="loop-btn-${pad.id}"
+                onclick="togglePadLoop('${pad.id}', event)"
+                title="Activar / desactivar bucle continuo (Loop)"
+                class="${pad.loop
+                  ? 'px-2 py-1 rounded-lg text-[11px] font-semibold bg-violet-500/25 text-violet-300 border border-violet-500/50 transition-colors cursor-pointer'
+                  : 'px-2 py-1 rounded-lg text-[11px] font-medium bg-slate-800/80 text-slate-400 hover:text-slate-200 border border-slate-700/80 transition-colors cursor-pointer'}"
+              >
+                🔁 Loop
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updatePadVisualState(pad) {
+      const card = document.getElementById(`card-${pad.id}`);
+      const icon = document.getElementById(`play-icon-${pad.id}`);
+      const eq = document.getElementById(`eq-${pad.id}`);
+      const statusTag = document.getElementById(`status-tag-${pad.id}`);
+      const pauseResumeBtn = document.getElementById(`pause-resume-btn-${pad.id}`);
+      const seekSlider = document.getElementById(`seek-slider-${pad.id}`);
+      if (!card) return;
+
+      if (pad.isPlaying) {
+        card.className = 'group relative rounded-2xl border pad-playing bg-[#192724] border-emerald-400 p-4 flex flex-col justify-between gap-3 transition-all duration-150 cursor-pointer shadow-md';
+        if (icon) {
+          icon.className = 'w-12 h-12 rounded-2xl flex-shrink-0 flex items-center justify-center text-lg font-bold transition-all bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/30';
+          icon.textContent = boardState.retriggerMode === 'pause' ? '❚❚' : '↻';
+        }
+        if (pauseResumeBtn) pauseResumeBtn.textContent = '⏸';
+        if (seekSlider) seekSlider.style.setProperty('--fill-color', '#10B981');
+        if (eq) eq.className = 'flex items-end gap-0.5 h-3.5 ml-1';
+        if (statusTag) {
+          statusTag.className = 'font-sans font-semibold text-emerald-400';
+          statusTag.textContent = 'Sonando';
+        }
+      } else {
+        card.className = `group relative rounded-2xl border bg-[#181C26] hover:bg-[#1E2330] ${pad.accent.border} p-4 flex flex-col justify-between gap-3 transition-all duration-150 cursor-pointer shadow-md`;
+        if (icon) {
+          icon.className = 'w-12 h-12 rounded-2xl flex-shrink-0 flex items-center justify-center text-lg font-bold transition-all bg-slate-800/90 group-hover:bg-slate-700 text-slate-100';
+          icon.textContent = '▶';
+        }
+        if (pauseResumeBtn) pauseResumeBtn.textContent = '▶';
+        if (seekSlider) seekSlider.style.setProperty('--fill-color', pad.accent.hex);
+        if (eq) eq.className = 'hidden items-end gap-0.5 h-3.5 ml-1';
+        if (statusTag) {
+          statusTag.className = `font-sans font-semibold ${pad.isPaused ? 'text-amber-400' : 'text-slate-500'}`;
+          statusTag.textContent = pad.isPaused ? 'En pausa' : 'Listo';
+        }
+      }
+    }
+
+    function updatePadProgressUI(pad) {
+      if (pad.isScrubbing) return;
+      const fillEl = document.getElementById(`seek-fill-${pad.id}`);
+      const thumbEl = document.getElementById(`seek-thumb-${pad.id}`);
+      const trackEl = document.getElementById(`seek-slider-${pad.id}`);
+      const duration = pad.duration || pad.audio.duration || 0;
+      const pct = duration > 0 ? Math.min(100, (pad.audio.currentTime / duration) * 100) : 0;
+      if (fillEl) fillEl.style.width = `${pct}%`;
+      if (thumbEl) thumbEl.style.left = `${pct}%`;
+      if (trackEl) trackEl.setAttribute('aria-valuenow', String(Math.round(pct)));
+      updatePadTimeUI(pad);
+    }
+
+    function updatePadTimeUI(pad) {
+      const timeEl = document.getElementById(`time-${pad.id}`);
+      const duration = pad.duration || pad.audio.duration || 0;
+      if (timeEl) {
+        timeEl.textContent = `${formatSeconds(pad.audio.currentTime)} / ${formatSeconds(duration)}`;
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // ATAJOS DE TECLADO (1–9, 0, ESPACIO Y ESCAPE)
+    // -------------------------------------------------------------------------
+    window.addEventListener('keydown', (event) => {
+      // Ignorar atajos si se está escribiendo el nombre de un pad
+      const activeTag = document.activeElement?.tagName;
+      if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') return;
+
+      if (event.key === 'Escape') {
+        event.preventDefault();
         stopAllSounds();
         return;
       }
-      const num = parseInt(e.key, 10);
-      if (num >= 1 && num <= 9) {
-        const sorted = boardState.pads.slice().sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
-        if (sorted[num - 1]) togglePlayPad(sorted[num - 1]);
+
+      if (event.code === 'Space') {
+        event.preventDefault();
+        playNextSequentialSound();
+        return;
+      }
+
+      // Teclas numéricas 1-9 y 0 para los 10 primeros pads
+      if (/^[0-9]$/.test(event.key) && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        const index = event.key === '0' ? 9 : parseInt(event.key, 10) - 1;
+        if (boardState.pads[index]) {
+          event.preventDefault();
+          triggerPad(boardState.pads[index].id);
+        }
       }
     });
 
-    (async function boot() {
-      boardState.pads = await seedDefaultSounds(false);
-      renderPads();
+    // -------------------------------------------------------------------------
+    // UTILIDADES DE INTERFAZ
+    // -------------------------------------------------------------------------
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
 
-      const savedFirebase = localStorage.getItem("pepe_firebase_config");
-      if (savedFirebase) {
-        try {
-          await initCloudSync(JSON.parse(savedFirebase));
-        } catch {}
-      }
-    })();
+    let toastTimeout = null;
+    function showToast(text) {
+      const toast = document.getElementById('toastBar');
+      toast.textContent = text;
+      toast.classList.remove('opacity-0');
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('opacity-0');
+      }, 2200);
+    }
   </script>
 </body>
 </html>
